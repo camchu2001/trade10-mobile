@@ -1,6 +1,6 @@
-# Trade10 mobile
+# Trade 10 Mobile
 
-Trade10 is a UI/UX class project. It's built with Expo SDK 58, React Native, TypeScript and Expo Router. The app has no backend: all data is mocked on the device.
+Trade10 is a project for CS 5340 - Human Computer Interaction. It's built with Expo SDK 58, React Native, TypeScript and Expo Router. The app has no backend: all data is mocked on the device.
 
 ## Run it on your phone
 
