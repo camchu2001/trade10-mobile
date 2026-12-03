@@ -1,6 +1,6 @@
 # Trade 10 Mobile
 
-Trade10 is a project for CS 5340 - Human Computer Interaction. It's built with Expo SDK 58, React Native, TypeScript and Expo Router. The app has no backend: all data is mocked on the device.
+Trade 10 is a project for CS 5340 - Human Computer Interaction. It's built with Expo SDK 58, React Native, TypeScript and Expo Router. The app has no backend: all data is mocked on the device.
 
 ## Run it on your phone
 
@@ -21,12 +21,10 @@ Trade10 is a project for CS 5340 - Human Computer Interaction. It's built with E
 | `pnpm doctor`                            | Runs `expo-doctor` to check dependency versions                    |
 | `pnpm share 'what changed'`              | Publishes the current code to testers in Expo Go (commit first)    |
 
-## Publish to testers from GitHub
+## Publish to Expo Go
 
-The same as `pnpm share`, without your Mac. It runs only when you click it, never on its own, so testers' app never changes mid-test.
+The same as `pnpm share`, without running on your Mac. It runs only when you click it, never on its own, so testers' app never changes mid-test.
 
 1. On GitHub: **Actions** → **Publish to Expo Go** → **Run workflow**.
 2. Pick the branch (usually `main`), type what changed, and click **Run workflow**.
-3. Testers open the new version in Expo Go a few minutes later.
-
-One-time setup: create an access token on expo.dev (**Account settings** → **Access tokens**), then save it as the `EXPO_TOKEN` repository secret: run `gh secret set EXPO_TOKEN` and paste it in.
+3. Other people can open the new version in Expo Go a few minutes later.
