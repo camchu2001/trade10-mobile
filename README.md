@@ -19,6 +19,7 @@ Trade10 is a project for CS 5340 - Human Computer Interaction. It's built with E
 | `pnpm lint`                              | Runs ESLint (Expo config + Prettier)                               |
 | `pnpm format`                            | Formats the code with Prettier                                     |
 | `pnpm doctor`                            | Runs `expo-doctor` to check dependency versions                    |
+| `pnpm share 'what changed'`              | Publishes the current code to testers in Expo Go (commit first)    |
 
 ## Layout
 

@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Trade10",
-    "slug": "trade10",
+    "slug": "trade-10-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -39,6 +39,18 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f9a499ac-0e0d-4b33-bb84-47240437eb21"
+      }
+    },
+    "owner": "trade-10",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/f9a499ac-0e0d-4b33-bb84-47240437eb21"
     }
   }
 }
