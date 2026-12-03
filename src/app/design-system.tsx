@@ -4,6 +4,8 @@ import Plus from 'lucide-react-native/icons/plus';
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 
+import { KeyboardPreview } from '@/components/design-system/KeyboardPreview';
+import { StatesPreview } from '@/components/design-system/StatesPreview';
 import { cn } from '@/lib/cn';
 import { Avatar } from '@/primitives/Avatar';
 import { Button, ButtonIcon, ButtonText } from '@/primitives/Button';
@@ -101,10 +103,19 @@ const DesignSystem = () => {
   const [reason, setReason] = useState<string>();
   const [stars, setStars] = useState(0);
   const [isRepeating, setIsRepeating] = useState(true);
+  const [hasFooter, setHasFooter] = useState(false);
   const closeDialog = (): void => setIsDialogOpen(false);
 
   return (
-    <Screen header={<Header title="Design system" />}>
+    <Screen
+      header={<Header title="Design system" />}
+      footer={
+        hasFooter ? (
+          <Button size="lg" onPress={() => setHasFooter(false)}>
+            <ButtonText>Pinned button (tap to hide)</ButtonText>
+          </Button>
+        ) : null
+      }>
       <Section title="Colors">
         {colors.map((color) => (
           <View key={color.name} className="flex-row items-center gap-3">
@@ -272,6 +283,14 @@ const DesignSystem = () => {
         />
         <SheetHeader title="Sheet header" onSave={() => setIsDialogOpen(true)} />
         <SuccessHeader title="Success header" message="Shown on done pages" />
+      </Section>
+
+      <Section title="States">
+        <StatesPreview />
+      </Section>
+
+      <Section title="Keyboard">
+        <KeyboardPreview hasFooter={hasFooter} onFooterChange={setHasFooter} />
       </Section>
 
       <Dialog

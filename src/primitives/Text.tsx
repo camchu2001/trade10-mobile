@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { Text as RNText } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { maxTextScale } from '@/theme/tokens';
 
 const textVariants = cva('text-foreground', {
   variants: {
@@ -28,6 +29,11 @@ const textVariants = cva('text-foreground', {
 type TextProps = ComponentProps<typeof RNText> & VariantProps<typeof textVariants>;
 
 // Every text in the app. `variant` sets size and default weight; `weight` overrides the weight.
+// Grows with the phone's text size setting, up to maxTextScale.
 export const Text = ({ variant, weight, className, ...props }: TextProps) => (
-  <RNText className={cn(textVariants({ variant, weight }), className)} {...props} />
+  <RNText
+    maxFontSizeMultiplier={maxTextScale}
+    className={cn(textVariants({ variant, weight }), className)}
+    {...props}
+  />
 );

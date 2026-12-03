@@ -4,3 +4,9 @@ export const iconSize = { sm: 16, md: 20, lg: 24 } as const;
 
 // Smallest tap area (44×44). Smaller controls reach it with hitSlop.
 export const minTapSize = 44;
+
+// Largest text size, as a multiple of normal, when the phone's text size setting is turned up.
+export const maxTextScale = 1.5;
+
+// Space kept between the keyboard and the focused text box or pinned footer.
+export const keyboardGap = 12;
