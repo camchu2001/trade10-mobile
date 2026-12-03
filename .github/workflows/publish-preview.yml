@@ -1,0 +1,43 @@
+# Publishes the app to testers in Expo Go, only when you click "Run workflow" on GitHub.
+# Same as running `pnpm share` on your Mac. Needs the EXPO_TOKEN repository secret.
+name: Publish to Expo Go
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: What changed (shows on expo.dev)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-preview
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          packager: pnpm
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Publish
+        env:
+          MESSAGE: ${{ inputs.message }}
+        run: pnpm share "$MESSAGE"
