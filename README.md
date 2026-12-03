@@ -38,10 +38,12 @@ One-time setup: create an access token on expo.dev (**Account settings** → **A
 - Design system preview: a hidden page with every color, text size and base component. Long-press the version line at the bottom of Profile.
 - `src/components/<area>/`: pieces for one area. `skeleton/` holds temporary stand-ins (grey `Placeholder` boxes, `SearchLink`, `CreditLink`) that later steps replace.
 - `src/lib/cn.ts`: joins class names; when two set the same thing, the last wins.
+- `src/lib/dates.ts`: date math for the seed data, counted from the phone's today.
 - `src/global.css`: color variables, named by job (`background`, `primary`, `muted`…). Grey for now; the real palette only changes this file.
 - `tailwind.config.js`: turns the colors, text sizes (`text-display` … `text-label`), Inter font weights and corners (`rounded-sm|md|lg|full`) into classes.
 - `src/theme/tokens.ts`: numbers for props that can't take a class (icon sizes, the 44×44 tap area).
-- `src/data/`, `src/store/`: fake data and stores, added in step 3.
+- `src/data/`: seed data (you, teachers, sessions, bookings, community requests), hardcoded. The app starts from it on every launch.
+- `src/store/`: one Zustand store (`useDemoStore`) that starts from the seed; taps change it. Nothing is saved on the phone, so fully closing the app resets it. `selectors.ts` holds read helpers (credit balance, open times).
 - `assets/`: icon, splash, images and fonts.
 
 ## Styling

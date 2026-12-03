@@ -1,0 +1,117 @@
+import { seedSessions } from '@/data/sessions';
+import type { Booking, BookingNotes, CommunityRequest, Profile, Session } from '@/data/types';
+import { getDateFromToday, getDateHoursAgo } from '@/lib/dates';
+
+// Everything a tester can change.
+export type SeedData = {
+  profile: Profile;
+  sessions: Session[];
+  bookings: Booking[];
+  requests: CommunityRequest[];
+  blockedIds: string[];
+};
+
+const profile: Profile = {
+  name: 'Alex Kim',
+  headline: 'Grad student · Northeastern',
+  bio: 'Learning to bake bread and speak Spanish. Happy to help with Python and resume reviews.',
+  skills: ['Python', 'Resume review'],
+  experience: 'Python teaching assistant for 2 semesters · Taught 2 sessions on Trade 10',
+  interests: ['Baking', 'Spanish', 'Photography', 'Guitar'],
+};
+
+const noNotes: BookingNotes = { practicing: '', needHelp: '', feedback: '' };
+
+// Past sessions are already joined, so their minutes count in Credits (+75 taught, −30 learned = 45).
+const createPastBooking = (
+  id: string,
+  sessionId: string,
+  personId: string,
+  role: Booking['role'],
+  length: Booking['length'],
+  daysAgo: number,
+): Booking => {
+  const startsAt = getDateFromToday(-daysAgo, '18:00');
+  return {
+    id,
+    sessionId,
+    personId,
+    role,
+    length,
+    startsAt,
+    notes: noNotes,
+    status: 'done',
+    joinedAt: startsAt,
+  };
+};
+
+const createBookings = (): Booking[] => [
+  {
+    id: 'spanish-today',
+    sessionId: 'spanish-conversation',
+    personId: 'lucia',
+    role: 'learner',
+    length: 15,
+    startsAt: getDateFromToday(0, '16:30'),
+    notes: {
+      practicing: 'Spanish conversation',
+      needHelp: 'Speaking faster without freezing',
+      feedback: 'My past-tense verbs',
+    },
+    status: 'upcoming',
+  },
+  {
+    id: 'guitar-soon',
+    sessionId: 'guitar-chords',
+    personId: 'jordan',
+    role: 'learner',
+    length: 15,
+    startsAt: getDateFromToday(2, '10:00'),
+    notes: {
+      practicing: 'Switching between G and C chords',
+      needHelp: 'My chord changes are slow and the strings buzz',
+      feedback: 'My fretting-hand position',
+    },
+    status: 'upcoming',
+  },
+  createPastBooking('theory-past', 'theory-basics', 'mei', 'learner', 15, 10),
+  createPastBooking('resume-past', 'resume-review', 'sam', 'teacher', 30, 12),
+  { ...createPastBooking('sourdough-past', 'sourdough', 'priya', 'learner', 15, 14), rating: 5 },
+  createPastBooking('python-past', 'python-lists', 'marco', 'teacher', 45, 17),
+];
+
+const createRequests = (): CommunityRequest[] => [
+  {
+    id: 'priya-sourdough',
+    authorId: 'priya',
+    topic: 'Baking',
+    skill: 'Baking',
+    title: 'Feedback on my sourdough shaping',
+    need: 'My loaf spreads flat after shaping. I want someone to watch my technique and tell me what I am missing.',
+    feedback: 'Watch my shaping and tell me what to fix',
+    level: 'Beginner',
+    length: 15,
+    postedAt: getDateHoursAgo(2),
+  },
+  {
+    id: 'marco-english',
+    authorId: 'marco',
+    topic: 'Languages',
+    skill: 'English',
+    title: 'Help me prepare a 2-minute English intro',
+    need: 'I have a job interview next week. I want someone to listen to my intro and correct my pronunciation.',
+    feedback: 'Correct my pronunciation',
+    level: 'Intermediate',
+    length: 15,
+    postedAt: getDateHoursAgo(5),
+  },
+];
+
+// Called at launch and on reset, so dates are always counted from today.
+export const createSeed = (): SeedData => ({
+  profile,
+  sessions: seedSessions,
+  bookings: createBookings(),
+  requests: createRequests(),
+  blockedIds: [],
+});
