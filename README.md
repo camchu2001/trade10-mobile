@@ -23,11 +23,14 @@ Trade10 is a project for CS 5340 - Human Computer Interaction. It's built with E
 
 ## Layout
 
-- `src/app/`: screens. Each file is a route (Expo Router).
+- `src/app/`: screens. Each file is a route (Expo Router). `(tabs)/` holds the 4 tabs; the other pages open on top of them.
+- `src/primitives/`: shared base components (Text, Button, Icon, Avatar, Header, PageTitle, ListRow, Screen, SuccessHeader). Use these, not raw React Native ones.
+- `src/components/<area>/`: pieces for one area. `skeleton/` holds temporary stand-ins (grey `Placeholder` boxes, `SearchLink`, `CreditLink`) that later steps replace.
+- `src/lib/cn.ts`: joins class names; when two set the same thing, the last wins.
 - `src/global.css`: color variables, named by job (`background`, `primary`, `muted`…). Grey for now; the real palette only changes this file.
 - `tailwind.config.js`: turns the colors, text sizes (`text-display` … `text-label`), Inter font weights and corners (`rounded-sm|md|lg|full`) into classes.
 - `src/theme/tokens.ts`: numbers for props that can't take a class (icon sizes, the 44×44 tap area).
-- `src/`: everything else (components, mock data, stores), added as the app grows.
+- `src/data/`, `src/store/`: fake data and stores, added in step 3.
 - `assets/`: icon, splash, images and fonts.
 
 ## Styling
@@ -35,6 +38,7 @@ Trade10 is a project for CS 5340 - Human Computer Interaction. It's built with E
 - NativeWind: Tailwind classes on React Native views, e.g. `className="bg-background p-5"`.
 - Only the design system's colors, text sizes and corners exist. Tailwind's own (`bg-gray-100`, `text-sm`, `rounded-xl`) do nothing. Spacing is Tailwind's 4px scale (`p-4` = 16px).
 - Font: Inter, loaded behind the splash screen.
+- Icons: Lucide, imported one at a time (`import House from 'lucide-react-native/icons/house'`) so only the icons we use ship. Color them with a text class: `<Icon as={House} className="text-muted-foreground" />`.
 - Prettier sorts the classes (`pnpm format`).
 
 Only use libraries that ship inside Expo Go. A custom native module would stop the app from opening in Expo Go.

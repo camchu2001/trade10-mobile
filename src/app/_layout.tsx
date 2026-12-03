@@ -31,7 +31,18 @@ const RootLayout = () => {
   return (
     <>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="booking-confirmed" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="request/published" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="session-complete/[id]" options={{ gestureEnabled: false }} />
+        <Stack.Screen
+          name="call/[id]"
+          options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+        />
+        <Stack.Screen name="edit-profile" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="session/new" options={{ presentation: 'modal' }} />
+      </Stack>
     </>
   );
 };
