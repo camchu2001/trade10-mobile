@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { playSelectionHaptic } from '@/lib/haptics';
 import { Icon } from '@/primitives/Icon';
 import { Text } from '@/primitives/Text';
 import { minTapSize } from '@/theme/tokens';
@@ -48,7 +49,10 @@ export const SegmentedControl = <T extends string>({
           accessibilityLabel={option.label}
           accessibilityState={{ selected: isSelected }}
           hitSlop={{ top: tapPadding[size], bottom: tapPadding[size] }}
-          onPress={() => onChange(option.value)}
+          onPress={() => {
+            if (!isSelected) playSelectionHaptic();
+            onChange(option.value);
+          }}
           className={cn(
             'h-full items-center justify-center rounded-full border',
             option.icon ? 'w-11' : 'flex-1 px-3',

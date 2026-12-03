@@ -10,3 +10,6 @@ export const maxTextScale = 1.5;
 
 // Space kept between the keyboard and the focused text box or pinned footer.
 export const keyboardGap = 12;
+
+// How long small moves take, in milliseconds, like the switch sliding on or off.
+export const motionDuration = { fast: 150 } as const;

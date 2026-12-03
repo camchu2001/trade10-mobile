@@ -168,6 +168,7 @@ const DesignSystem = () => {
           <Chip
             label={isPicked ? 'Picked' : 'Tap to pick'}
             variant={isPicked ? 'selected' : 'outline'}
+            ticksOnTap
             onPress={() => setIsPicked(!isPicked)}
           />
           {tags.map((tag) => (
@@ -175,6 +176,7 @@ const DesignSystem = () => {
               key={tag}
               label={tag}
               size="sm"
+              ticksOnTap
               onRemove={() => setTags(tags.filter((item) => item !== tag))}
             />
           ))}

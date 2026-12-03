@@ -2,6 +2,7 @@ import Star from 'lucide-react-native/icons/star';
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { playSelectionHaptic } from '@/lib/haptics';
 import { Icon } from '@/primitives/Icon';
 
 const stars = [1, 2, 3, 4, 5];
@@ -47,7 +48,10 @@ export const StarRating = ({ value, onChange, className }: StarRatingProps) => {
           accessibilityRole="button"
           accessibilityLabel={star === 1 ? '1 star' : `${star} stars`}
           accessibilityState={{ selected: star === filledCount }}
-          onPress={() => onChange(star)}
+          onPress={() => {
+            if (star !== filledCount) playSelectionHaptic();
+            onChange(star);
+          }}
           className="size-11 items-center justify-center active:opacity-80">
           <Icon as={Star} size="lg" filled={star <= filledCount} className={getStarColor(star)} />
         </Pressable>
