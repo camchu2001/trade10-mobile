@@ -9,6 +9,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,7 +30,7 @@ const RootLayout = () => {
   if (!isReady) return null;
 
   return (
-    <>
+    <KeyboardProvider>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
@@ -43,7 +44,7 @@ const RootLayout = () => {
         <Stack.Screen name="edit-profile" options={{ presentation: 'modal' }} />
         <Stack.Screen name="session/new" options={{ presentation: 'modal' }} />
       </Stack>
-    </>
+    </KeyboardProvider>
   );
 };
 

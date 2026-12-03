@@ -34,14 +34,14 @@ One-time setup: create an access token on expo.dev (**Account settings** → **A
 ## Layout
 
 - `src/app/`: screens. Each file is a route (Expo Router). `(tabs)/` holds the 4 tabs; the other pages open on top of them.
-- `src/primitives/`: shared base components (Text, Button, Icon, Avatar, Chip, Card, Input, TextArea, SearchBar, SegmentedControl, Dialog, Calendar, RadioGroup, StarRating, Switch, CreditPill, Header, PageTitle, ListRow, Screen, SuccessHeader). Use these, not raw React Native ones.
-- Design system preview: a hidden page with every color, text size and base component. Long-press the version line at the bottom of Profile.
+- `src/primitives/`: shared base components (Text, Button, Icon, Avatar, Chip, Card, Input, TextArea, SearchBar, SegmentedControl, Dialog, Calendar, RadioGroup, StarRating, Switch, CreditPill, Header, PageTitle, ListRow, Screen, SuccessHeader, Skeleton, EmptyState, ErrorState). Use these, not raw React Native ones.
+- Design system preview: a hidden page with every color, text size and base component, plus the loading, empty and error states and a keyboard check. Long-press the version line at the bottom of Profile. Its larger demos live in `src/components/design-system/`.
 - `src/components/<area>/`: pieces for one area. `skeleton/` holds temporary stand-ins (grey `Placeholder` boxes, `SearchLink`, `CreditLink`) that later steps replace.
 - `src/lib/cn.ts`: joins class names; when two set the same thing, the last wins.
 - `src/lib/dates.ts`: date math for the seed data, counted from the phone's today.
 - `src/global.css`: color variables, named by job (`background`, `primary`, `muted`…). Grey for now; the real palette only changes this file.
 - `tailwind.config.js`: turns the colors, text sizes (`text-display` … `text-label`), Inter font weights and corners (`rounded-sm|md|lg|full`) into classes.
-- `src/theme/tokens.ts`: numbers for props that can't take a class (icon sizes, the 44×44 tap area).
+- `src/theme/tokens.ts`: numbers for props that can't take a class (icon sizes, the 44×44 tap area, the largest text size, the gap above the keyboard).
 - `src/data/`: seed data (you, teachers, sessions, bookings, community requests), hardcoded. The app starts from it on every launch.
 - `src/store/`: one Zustand store (`useDemoStore`) that starts from the seed; taps change it. Nothing is saved on the phone, so fully closing the app resets it. `selectors.ts` holds read helpers (credit balance, open times).
 - `assets/`: icon, splash, images and fonts.
@@ -55,3 +55,10 @@ One-time setup: create an access token on expo.dev (**Account settings** → **A
 - Prettier sorts the classes (`pnpm format`).
 
 Only use libraries that ship inside Expo Go. A custom native module would stop the app from opening in Expo Go.
+
+## Page states and the keyboard
+
+- Loading: `Skeleton` (one grey pulsing shape) or `SkeletonList` (rows shaped like `ListRow`). It doesn't pulse when Reduce Motion is on (the setting is read when the app opens).
+- Nothing to show: `EmptyState` (icon, title, one line, optional buttons). Something failed: `ErrorState` with "Try again".
+- Keyboard: `Screen` scrolls the focused text box above the keyboard, and tapping or dragging the page closes it. Pass `footer` to pin a button at the bottom that rides above the keyboard; it's for pages opened on top of the tabs. `Dialog` moves up too. This uses `react-native-keyboard-controller`, which ships inside Expo Go; the app root is wrapped in its `KeyboardProvider`.
+- Text grows with the phone's text size setting, up to 1.5×.

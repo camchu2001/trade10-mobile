@@ -4,10 +4,13 @@ import { TextInput, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
 import { Text } from '@/primitives/Text';
+import { maxTextScale } from '@/theme/tokens';
 
 type BaseInputProps = ComponentProps<typeof TextInput>;
 
-export const BaseInput = (props: BaseInputProps) => <TextInput {...props} />;
+export const BaseInput = (props: BaseInputProps) => (
+  <TextInput maxFontSizeMultiplier={maxTextScale} {...props} />
+);
 
 // Lets a text color class (e.g. placeholderClassName="text-subtle") set the hint text's color.
 cssInterop(BaseInput, {

@@ -13,7 +13,7 @@ export const ListRow = ({ title, subtitle, onPress, action }: ListRowProps) => (
   <Pressable
     accessibilityRole="button"
     onPress={onPress}
-    className="h-16 flex-row items-center gap-3 rounded-md border border-border px-4 active:opacity-80">
+    className="min-h-16 flex-row items-center gap-3 rounded-md border border-border px-4 py-3 active:opacity-80">
     <Avatar />
     <View className="flex-1">
       <Text weight="medium" numberOfLines={1}>

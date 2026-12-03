@@ -1,7 +1,11 @@
+import { remapProps } from 'nativewind';
 import type { ReactNode } from 'react';
 import { Modal, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { Text } from '@/primitives/Text';
+
+remapProps(KeyboardAvoidingView, { className: 'style' });
 
 type DialogProps = {
   visible: boolean;
@@ -12,7 +16,7 @@ type DialogProps = {
 };
 
 // A pop-up over a dimmed page: title, text, then its buttons (passed as children).
-// Android's back button calls onClose.
+// It moves up when the keyboard opens. Android's back button calls onClose.
 export const Dialog = ({ visible, title, message, onClose, children }: DialogProps) => (
   <Modal
     visible={visible}
@@ -20,7 +24,9 @@ export const Dialog = ({ visible, title, message, onClose, children }: DialogPro
     animationType="fade"
     statusBarTranslucent
     onRequestClose={onClose}>
-    <View className="flex-1 items-center justify-center bg-overlay px-5">
+    <KeyboardAvoidingView
+      behavior="padding"
+      className="flex-1 items-center justify-center bg-overlay px-5">
       <View accessibilityViewIsModal className="w-full gap-2 rounded-lg bg-card p-5">
         <Text variant="subhead">{title}</Text>
         <Text variant="body-small" className="text-muted-foreground">
@@ -28,6 +34,6 @@ export const Dialog = ({ visible, title, message, onClose, children }: DialogPro
         </Text>
         <View className="mt-3 gap-3">{children}</View>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   </Modal>
 );
