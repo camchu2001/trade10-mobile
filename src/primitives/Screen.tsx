@@ -23,7 +23,7 @@ export const Screen = ({ header, footer, children }: ScreenProps) => {
     <SafeAreaView edges={['top']} className="flex-1 bg-background">
       {header}
       <KeyboardAwareScrollView
-        bottomOffset={footer ? footerHeight + keyboardGap : keyboardGap}
+        bottomOffset={footer ? footerHeight - footerPadding + 2 * keyboardGap : keyboardGap}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerClassName="gap-3 px-5 pb-10 pt-2">

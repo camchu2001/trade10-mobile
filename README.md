@@ -58,7 +58,7 @@ Only use libraries that ship inside Expo Go. A custom native module would stop t
 
 ## Page states and the keyboard
 
-- Loading: `Skeleton` (one grey pulsing shape) or `SkeletonList` (rows shaped like `ListRow`). The pulse stops when Reduce Motion is on.
+- Loading: `Skeleton` (one grey pulsing shape) or `SkeletonList` (rows shaped like `ListRow`). It doesn't pulse when Reduce Motion is on (the setting is read when the app opens).
 - Nothing to show: `EmptyState` (icon, title, one line, optional buttons). Something failed: `ErrorState` with "Try again".
 - Keyboard: `Screen` scrolls the focused text box above the keyboard, and tapping or dragging the page closes it. Pass `footer` to pin a button at the bottom that rides above the keyboard; it's for pages opened on top of the tabs. `Dialog` moves up too. This uses `react-native-keyboard-controller`, which ships inside Expo Go; the app root is wrapped in its `KeyboardProvider`.
 - Text grows with the phone's text size setting, up to 1.5×.

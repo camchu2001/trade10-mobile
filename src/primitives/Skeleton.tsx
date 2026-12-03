@@ -1,16 +1,20 @@
 import type { ComponentProps } from 'react';
 import { View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { cn } from '@/lib/cn';
 
 // A grey shape that pulses while content loads. Set its size and corners with className.
-// The pulse stops when the phone's Reduce Motion setting is on.
-export const Skeleton = ({ className, ...props }: ComponentProps<typeof View>) => (
-  <View
-    className={cn('animate-pulse rounded-sm bg-muted motion-reduce:animate-none', className)}
-    {...props}
-  />
-);
+// It doesn't pulse when the phone's Reduce Motion setting is on (read when the app opens).
+export const Skeleton = ({ className, ...props }: ComponentProps<typeof View>) => {
+  const shouldPulse = !useReducedMotion();
+  return (
+    <View
+      className={cn('rounded-sm bg-muted', shouldPulse && 'animate-pulse', className)}
+      {...props}
+    />
+  );
+};
 
 // Grey stand-ins shaped like ListRow, shown while a list loads. Read out as "Loading".
 export const SkeletonList = ({ rows = 3 }: { rows?: number }) => (
