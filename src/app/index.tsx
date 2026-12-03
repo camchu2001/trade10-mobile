@@ -1,31 +1,12 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 const Home = () => (
-  <View style={styles.container}>
-    <Text style={styles.title}>Trade10</Text>
-    <Text style={styles.subtitle}>Scaffold is running. Screens from Figma come next.</Text>
+  <View className="flex-1 items-center justify-center gap-2 bg-background p-6">
+    <Text className="font-sans-bold text-display text-foreground">Trade10</Text>
+    <Text className="text-center font-sans-regular text-body text-muted-foreground">
+      Design system is set up. Screens come next.
+    </Text>
   </View>
 );
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    padding: 24,
-    backgroundColor: '#FFFFFF',
-  },
-  title: {
-    fontSize: 34,
-    fontWeight: '700',
-    color: '#111111',
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#60646C',
-    textAlign: 'center',
-  },
-});
 
 export default Home;

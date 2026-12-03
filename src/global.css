@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Trade10 colors, named by job. Grey for now: the real palette replaces these values only.
+   Each value is "R G B" (0-255), so opacity classes like bg-foreground/10 also work. */
+:root {
+  --background: 255 255 255; /* #FFFFFF */
+  --foreground: 26 26 26; /* #1A1A1A */
+  --muted: 240 240 240; /* #F0F0F0 */
+  --muted-foreground: 107 107 107; /* #6B6B6B */
+  --subtle: 163 163 163; /* #A3A3A3 */
+  --border: 226 226 226; /* #E2E2E2 */
+  --primary: 38 38 38; /* #262626 */
+  --primary-foreground: 255 255 255; /* #FFFFFF */
+  --card: 255 255 255; /* #FFFFFF */
+  --overlay: 0 0 0; /* #000000, shown at 45% */
+  --call: 43 43 43; /* #2B2B2B */
+  --destructive: 38 38 38; /* #262626, red later */
+  --accent: 38 38 38; /* #262626, brand color later */
+}
