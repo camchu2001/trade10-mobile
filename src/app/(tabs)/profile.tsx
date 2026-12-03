@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import Pencil from 'lucide-react-native/icons/pencil';
 import Plus from 'lucide-react-native/icons/plus';
@@ -37,6 +38,12 @@ const Profile = () => (
       <ButtonIcon as={Plus} />
       <ButtonText>Create session</ButtonText>
     </Button>
+    <Text
+      variant="label"
+      className="mt-2 py-4 text-center text-subtle"
+      onLongPress={() => router.push('/design-system')}>
+      Version {Constants.expoConfig?.version}
+    </Text>
   </Screen>
 );
 
