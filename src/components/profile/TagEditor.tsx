@@ -20,15 +20,26 @@ type TagEditorProps = {
 export const TagEditor = ({ label, noun, tags, onChange }: TagEditorProps) => {
   const [isAdding, setIsAdding] = useState(false);
   const [newTag, setNewTag] = useState('');
+  // The tag already on the list that matches what was typed, shown as an error.
+  const [takenTag, setTakenTag] = useState('');
 
   const openAdd = (): void => {
     setNewTag('');
+    setTakenTag('');
     setIsAdding(true);
+  };
+  const changeNewTag = (text: string): void => {
+    setNewTag(text);
+    setTakenTag('');
   };
   const add = (): void => {
     const tag = newTag.trim();
-    const isNew = !tags.some((item) => item.toLowerCase() === tag.toLowerCase());
-    if (isNew) onChange([...tags, tag]);
+    const existing = tags.find((item) => item.toLowerCase() === tag.toLowerCase());
+    if (existing) {
+      setTakenTag(existing);
+      return;
+    }
+    onChange([...tags, tag]);
     setIsAdding(false);
   };
 
@@ -40,6 +51,7 @@ export const TagEditor = ({ label, noun, tags, onChange }: TagEditorProps) => {
           <Chip
             key={tag}
             label={tag}
+            ticksOnTap
             onRemove={() => onChange(tags.filter((item) => item !== tag))}
           />
         ))}
@@ -55,7 +67,8 @@ export const TagEditor = ({ label, noun, tags, onChange }: TagEditorProps) => {
           accessibilityLabel={`New ${noun}`}
           placeholder="e.g., Photography"
           value={newTag}
-          onChangeText={setNewTag}
+          onChangeText={changeNewTag}
+          error={takenTag ? `${takenTag} is already added.` : undefined}
           onSubmitEditing={newTag.trim() ? add : undefined}
         />
         <Button size="lg" disabled={!newTag.trim()} onPress={add}>

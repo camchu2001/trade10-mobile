@@ -7,7 +7,7 @@ import { GoneScreen } from '@/components/common/GoneScreen';
 import { PersonRow } from '@/components/people/PersonRow';
 import { TagList } from '@/components/people/TagList';
 import { Rating } from '@/components/sessions/Rating';
-import { getTeacher, ME } from '@/data/teachers';
+import { getPersonName, getTeacher, ME } from '@/data/teachers';
 import { formatDayAndTime } from '@/lib/dates';
 import { formatLengths } from '@/lib/format';
 import { Button, ButtonText } from '@/primitives/Button';
@@ -64,7 +64,7 @@ const SessionDetails = () => {
         {session.title}
       </Text>
       <PersonRow
-        name={isMine ? `${profile.name} (you)` : (teacher?.name ?? '')}
+        name={isMine ? `${profile.name} (you)` : getPersonName(session.teacherId)}
         onPress={openTeacher}>
         <Rating rating={session.rating} reviewCount={session.reviewCount} />
       </PersonRow>
@@ -105,7 +105,7 @@ const SessionDetails = () => {
               ))}
             </View>
           ) : (
-            <Text className="text-muted-foreground">No open times in the next 6 weeks.</Text>
+            <Text className="text-muted-foreground">No open times this month or next.</Text>
           )}
         </>
       )}

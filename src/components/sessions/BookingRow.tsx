@@ -26,7 +26,8 @@ export const BookingRow = ({ booking }: { booking: Booking }) => {
     state.sessions.find((item) => item.id === booking.sessionId),
   );
   const title = session?.title ?? 'Session';
-  const personName = getFirstName(getTeacher(booking.personId)?.name ?? 'your partner');
+  const person = getTeacher(booking.personId);
+  const personName = person ? getFirstName(person.name) : 'your partner';
   const isUpcoming = booking.status === 'upcoming';
 
   return (

@@ -69,7 +69,7 @@ type SearchButtonProps = { placeholder: string; onPress: () => void };
 // Looks like an empty SearchBar; a tap opens the search page (Home).
 export const SearchButton = ({ placeholder, onPress }: SearchButtonProps) => (
   <Pressable
-    accessibilityRole="search"
+    accessibilityRole="button"
     accessibilityLabel={placeholder}
     onPress={onPress}
     className={cn(boxClasses, 'border-muted bg-muted active:opacity-80')}>

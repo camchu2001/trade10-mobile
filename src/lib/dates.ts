@@ -31,7 +31,7 @@ export const toStartOfDay = (day: Date): Date =>
   new Date(day.getFullYear(), day.getMonth(), day.getDate());
 
 // Whole days from today to `date` (0 = today, 1 = tomorrow, -1 = yesterday).
-const getDaysFromToday = (date: Date): number =>
+export const getDaysFromToday = (date: Date): number =>
   Math.round((toStartOfDay(date).getTime() - toStartOfDay(new Date()).getTime()) / dayInMs);
 
 // "4:30 PM", from an ISO date or an "HH:mm" time.

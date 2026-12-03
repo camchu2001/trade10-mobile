@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { Rating } from '@/components/sessions/Rating';
-import { getTeacher, teachers } from '@/data/teachers';
+import { getPersonName, getTeacher, teachers } from '@/data/teachers';
 import type { Level, Session, Teacher } from '@/data/types';
 import { formatDayAndTime, toDayKey } from '@/lib/dates';
 import { Button, ButtonText } from '@/primitives/Button';
@@ -39,31 +39,21 @@ const SearchResults = () => {
   const [tab, setTab] = useState<SearchTab>('sessions');
   const [level, setLevel] = useState<LevelFilter | null>(null);
   const [isTodayOnly, setIsTodayOnly] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loadedSearch, setLoadedSearch] = useState<string | null>(null);
 
-  // Every search change restarts the wait.
+  // Each new search (word or filter) shows the loading rows until its wait ends.
+  const search = `${query}|${level}|${isTodayOnly}`;
+  const isLoading = loadedSearch !== search;
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), fakeWaitMs);
+    const timer = setTimeout(() => setLoadedSearch(search), fakeWaitMs);
     return () => clearTimeout(timer);
-  }, [query, level, isTodayOnly]);
+  }, [search]);
 
-  const changeQuery = (text: string): void => {
-    setQuery(text);
-    setIsLoading(true);
-  };
-  const toggleLevel = (value: LevelFilter): void => {
-    setLevel(level === value ? null : value);
-    setIsLoading(true);
-  };
-  const toggleToday = (): void => {
-    setIsTodayOnly(!isTodayOnly);
-    setIsLoading(true);
-  };
+  const toggleLevel = (value: LevelFilter): void => setLevel(level === value ? null : value);
   const clearSearch = (): void => {
     setQuery('');
     setLevel(null);
     setIsTodayOnly(false);
-    setIsLoading(true);
   };
 
   const searchText = query.trim().toLowerCase();
@@ -105,7 +95,7 @@ const SearchResults = () => {
     <Screen header={<Header title="Search" />}>
       <SearchBar
         value={query}
-        onChangeText={changeQuery}
+        onChangeText={setQuery}
         placeholder="Search a skill, e.g. guitar"
         autoFocus={!params.q}
       />
@@ -113,11 +103,13 @@ const SearchResults = () => {
         <Chip
           label={`Sessions (${foundSessions.length})`}
           variant={tab === 'sessions' ? 'selected' : 'outline'}
+          ticksOnTap={tab !== 'sessions'}
           onPress={() => setTab('sessions')}
         />
         <Chip
           label={`Teachers (${foundTeachers.length})`}
           variant={tab === 'teachers' ? 'selected' : 'outline'}
+          ticksOnTap={tab !== 'teachers'}
           onPress={() => setTab('teachers')}
         />
       </View>
@@ -131,13 +123,15 @@ const SearchResults = () => {
             <Chip
               label="Available today"
               variant={isTodayOnly ? 'selected' : 'outline'}
-              onPress={toggleToday}
+              ticksOnTap
+              onPress={() => setIsTodayOnly(!isTodayOnly)}
             />
             {levels.map((value) => (
               <Chip
                 key={value}
                 label={value}
                 variant={level === value ? 'selected' : 'outline'}
+                ticksOnTap
                 onPress={() => toggleLevel(value)}
               />
             ))}
@@ -165,13 +159,12 @@ const SearchResults = () => {
 
       {!isLoading && tab === 'sessions'
         ? foundSessions.map((session) => {
-            const teacher = getTeacher(session.teacherId);
             const nextTime = openTimes.get(session.teacherId)?.[0];
             return (
               <ListRow
                 key={session.id}
                 title={session.title}
-                subtitle={`with ${teacher?.name} · ${session.level}`}
+                subtitle={`with ${getPersonName(session.teacherId)} · ${session.level}`}
                 onPress={() =>
                   router.push({ pathname: '/session/[id]', params: { id: session.id } })
                 }>

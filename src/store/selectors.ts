@@ -1,6 +1,6 @@
 import { ME } from '@/data/teachers';
 import type { Availability, Booking, Session, Teacher } from '@/data/types';
-import { getDateFromToday, toDayKey } from '@/lib/dates';
+import { getDateFromToday, getDaysFromToday, toDayKey } from '@/lib/dates';
 
 // Minutes taught and learned. Only joined calls count.
 export const getCreditTotals = (bookings: Booking[]): { earned: number; spent: number } =>
@@ -52,18 +52,17 @@ export const getJoinProblem = (
   return null;
 };
 
-// How far ahead open times go: six weeks fill the calendar's current and next month.
-const openTimeDays = 42;
-
-// A teacher's open times for the next six weeks, minus the ones you've booked.
-// Today is always open, so the demo shows times today whatever the weekday.
+// A teacher's open times from today to the end of next month (the calendar's two months),
+// minus the ones you've booked. Today is always open, so the demo shows times today.
 export const getOpenTimes = (teacher: Teacher, bookings: Booking[]): string[] => {
+  const today = new Date();
+  const dayCount = getDaysFromToday(new Date(today.getFullYear(), today.getMonth() + 2, 0)) + 1;
   const now = Date.now();
   const booked = new Set(
     bookings.filter((booking) => booking.status === 'upcoming').map((booking) => booking.startsAt),
   );
   const open: string[] = [];
-  for (let day = 0; day < openTimeDays; day++) {
+  for (let day = 0; day < dayCount; day++) {
     const weekday = new Date(getDateFromToday(day, '00:00')).getDay();
     if (day > 0 && !teacher.weekdays.includes(weekday)) continue;
     for (const time of teacher.times) {

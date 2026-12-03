@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { ChoiceChips } from '@/components/common/ChoiceChips';
@@ -18,15 +18,17 @@ const NewRequest = () => {
   const [skill, setSkill] = useState('');
   const [need, setNeed] = useState('');
   const [feedback, setFeedback] = useState('');
-  const [topic, setTopic] = useState<Topic>('Music');
+  const params = useLocalSearchParams<{ topic?: string }>();
+  const [topic, setTopic] = useState<Topic>(
+    () => topics.find((item) => item === params.topic) ?? 'Music',
+  );
   const [level, setLevel] = useState<Level>('Beginner');
   const [length, setLength] = useState<Length>(15);
-  // Missing fields only show an error after the first "Post request" tap.
-  const [isChecking, setIsChecking] = useState(false);
+  const [isShowingErrors, setIsShowingErrors] = useState(false);
 
   const post = (): void => {
     if (!skill.trim() || !need.trim()) {
-      setIsChecking(true);
+      setIsShowingErrors(true);
       return;
     }
     const id = postRequest({
@@ -57,7 +59,7 @@ const NewRequest = () => {
         placeholder="e.g., sourdough shaping"
         value={skill}
         onChangeText={setSkill}
-        error={isChecking && !skill.trim() ? 'Add the skill you want help with.' : undefined}
+        error={isShowingErrors && !skill.trim() ? 'Add the skill you want help with.' : undefined}
       />
       <ChoiceChips
         label="Topic"
@@ -70,7 +72,7 @@ const NewRequest = () => {
         placeholder="What are you working on? Where are you stuck?"
         value={need}
         onChangeText={setNeed}
-        error={isChecking && !need.trim() ? 'Say what you need help with.' : undefined}
+        error={isShowingErrors && !need.trim() ? 'Say what you need help with.' : undefined}
       />
       <TextArea
         label="What feedback do you want?"

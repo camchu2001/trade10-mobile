@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { BookingRow } from '@/components/sessions/BookingRow';
 import { Rating } from '@/components/sessions/Rating';
 import { topics } from '@/data/sessions';
-import { getTeacher } from '@/data/teachers';
+import { getPersonName } from '@/data/teachers';
 import { getGreeting } from '@/lib/dates';
 import { formatLengths, getFirstName } from '@/lib/format';
 import { Avatar } from '@/primitives/Avatar';
@@ -95,7 +95,7 @@ const Home = () => {
         <ListRow
           key={session.id}
           title={session.title}
-          subtitle={`${getFirstName(getTeacher(session.teacherId)?.name ?? '')} · ${formatLengths(session.lengths)}`}
+          subtitle={`${getFirstName(getPersonName(session.teacherId))} · ${formatLengths(session.lengths)}`}
           leading="image"
           onPress={() => router.push({ pathname: '/session/[id]', params: { id: session.id } })}
           action={<Rating rating={session.rating} />}

@@ -65,11 +65,13 @@ const MySessions = () => {
             <Chip
               label={`Upcoming (${upcoming.length})`}
               variant={tab === 'upcoming' ? 'selected' : 'outline'}
+              ticksOnTap={tab !== 'upcoming'}
               onPress={() => router.setParams({ tab: 'upcoming' })}
             />
             <Chip
               label={`Past (${past.length})`}
               variant={tab === 'past' ? 'selected' : 'outline'}
+              ticksOnTap={tab !== 'past'}
               onPress={() => router.setParams({ tab: 'past' })}
             />
           </View>

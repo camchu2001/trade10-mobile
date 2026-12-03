@@ -3,7 +3,7 @@ import Minus from 'lucide-react-native/icons/minus';
 import Plus from 'lucide-react-native/icons/plus';
 import { View } from 'react-native';
 
-import { getTeacher } from '@/data/teachers';
+import { getPersonName } from '@/data/teachers';
 import { formatShortDate } from '@/lib/dates';
 import { getFirstName } from '@/lib/format';
 import { Card } from '@/primitives/Card';
@@ -57,7 +57,7 @@ const Credits = () => {
       {history.map((booking) => {
         const isTaught = booking.role === 'teacher';
         const title = sessions.find((session) => session.id === booking.sessionId)?.title ?? '';
-        const person = getFirstName(getTeacher(booking.personId)?.name ?? '');
+        const person = getFirstName(getPersonName(booking.personId));
         return (
           <View
             key={booking.id}

@@ -6,8 +6,9 @@ import { Text } from '@/primitives/Text';
 type ChoiceChipsProps<T extends string | number> = {
   label: string;
   options: T[];
-  // One value, or several when the field allows more than one (offer lengths).
   isPicked: (option: T) => boolean;
+  // Several can be picked (offer lengths), so every tap changes something.
+  canPickMany?: boolean;
   onPress: (option: T) => void;
   // Turns the number options into words, e.g. 15 → "15 min".
   formatOption?: (option: T) => string;
@@ -21,6 +22,7 @@ export const ChoiceChips = <T extends string | number>({
   isPicked,
   onPress,
   formatOption = String,
+  canPickMany = false,
   error,
 }: ChoiceChipsProps<T>) => (
   <View className="gap-2">
@@ -31,6 +33,7 @@ export const ChoiceChips = <T extends string | number>({
           key={option}
           label={formatOption(option)}
           variant={isPicked(option) ? 'selected' : 'outline'}
+          ticksOnTap={canPickMany || !isPicked(option)}
           onPress={() => onPress(option)}
         />
       ))}

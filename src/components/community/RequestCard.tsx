@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { TagList } from '@/components/people/TagList';
-import { getTeacher, ME } from '@/data/teachers';
+import { getPersonName, ME } from '@/data/teachers';
 import type { CommunityRequest } from '@/data/types';
 import { formatTimeAgo } from '@/lib/dates';
 import { getShortName } from '@/lib/format';
@@ -14,8 +14,7 @@ type RequestCardProps = { request: CommunityRequest; children?: ReactNode };
 
 // A community request: who and when, title, what they need, tags, then any buttons.
 export const RequestCard = ({ request, children }: RequestCardProps) => {
-  const author =
-    request.authorId === ME ? 'You' : getShortName(getTeacher(request.authorId)?.name ?? '');
+  const author = request.authorId === ME ? 'You' : getShortName(getPersonName(request.authorId));
   return (
     <Card className="gap-3">
       <View className="flex-row items-center gap-2">

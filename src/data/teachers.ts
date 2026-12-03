@@ -80,3 +80,6 @@ export const teachers: Teacher[] = [
 
 export const getTeacher = (id: string): Teacher | undefined =>
   teachers.find((teacher) => teacher.id === id);
+
+// A person's full name for display, or "Someone" if they're not in the seed.
+export const getPersonName = (id: string): string => getTeacher(id)?.name ?? 'Someone';

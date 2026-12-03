@@ -21,11 +21,11 @@ const timeOptions = Array.from({ length: 25 }, (_, index) => {
   return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 });
 
-// Days around today that get a dot when they have times (a month back, three ahead).
-const getDotDays = (): Date[] => {
+// Every day from a month back to a year ahead, to check for times to dot.
+const getNearbyDays = (): Date[] => {
   const today = toStartOfDay(new Date());
   return Array.from(
-    { length: 120 },
+    { length: 30 + 366 },
     (_, index) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - 30 + index),
   );
 };
@@ -41,7 +41,7 @@ export const AvailabilityEditor = () => {
 
   const times = getMyTimes(availability, selectedDay);
   const repeats = isRepeatingWeekly(availability, selectedDay);
-  const busyDays = getDotDays().filter((day) => getMyTimes(availability, day).length > 0);
+  const busyDays = getNearbyDays().filter((day) => getMyTimes(availability, day).length > 0);
 
   const addTime = (time: string): void => {
     setMyTimes(selectedDay, [...times, time]);
@@ -64,6 +64,7 @@ export const AvailabilityEditor = () => {
               <Chip
                 key={time}
                 label={formatTime(time)}
+                ticksOnTap
                 onRemove={() =>
                   setMyTimes(
                     selectedDay,
@@ -96,7 +97,13 @@ export const AvailabilityEditor = () => {
           {timeOptions
             .filter((time) => !times.includes(time))
             .map((time) => (
-              <Chip key={time} size="sm" label={formatTime(time)} onPress={() => addTime(time)} />
+              <Chip
+                key={time}
+                size="sm"
+                label={formatTime(time)}
+                ticksOnTap
+                onPress={() => addTime(time)}
+              />
             ))}
         </View>
         <Button variant="secondary" size="lg" onPress={() => setIsAdding(false)}>

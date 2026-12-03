@@ -20,8 +20,7 @@ const NewSessionOffer = () => {
   const [learn, setLearn] = useState('');
   const [level, setLevel] = useState<Level>('Beginner');
   const [offeredLengths, setOfferedLengths] = useState<Length[]>([15, 30]);
-  // Missing fields only show an error after the first Save tap.
-  const [isChecking, setIsChecking] = useState(false);
+  const [isShowingErrors, setIsShowingErrors] = useState(false);
 
   const toggleLength = (length: Length): void =>
     setOfferedLengths(
@@ -31,7 +30,7 @@ const NewSessionOffer = () => {
     );
   const save = (): void => {
     if (!title.trim() || !about.trim() || offeredLengths.length === 0) {
-      setIsChecking(true);
+      setIsShowingErrors(true);
       return;
     }
     createOffer({
@@ -55,7 +54,7 @@ const NewSessionOffer = () => {
         placeholder="e.g., Python list comprehensions"
         value={title}
         onChangeText={setTitle}
-        error={isChecking && !title.trim() ? 'Add a title.' : undefined}
+        error={isShowingErrors && !title.trim() ? 'Add a title.' : undefined}
       />
       <ChoiceChips
         label="Skill"
@@ -68,7 +67,7 @@ const NewSessionOffer = () => {
         placeholder="What will you do together?"
         value={about}
         onChangeText={setAbout}
-        error={isChecking && !about.trim() ? 'Say what the session is about.' : undefined}
+        error={isShowingErrors && !about.trim() ? 'Say what the session is about.' : undefined}
       />
       <TextArea
         label="What they will learn (one per line)"
@@ -86,9 +85,12 @@ const NewSessionOffer = () => {
         label="Lengths you offer"
         options={lengths}
         isPicked={(item) => offeredLengths.includes(item)}
+        canPickMany
         onPress={toggleLength}
         formatOption={(item) => `${item} min`}
-        error={isChecking && offeredLengths.length === 0 ? 'Pick at least one length.' : undefined}
+        error={
+          isShowingErrors && offeredLengths.length === 0 ? 'Pick at least one length.' : undefined
+        }
       />
     </Screen>
   );

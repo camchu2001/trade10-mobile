@@ -63,15 +63,24 @@ export const BlockReportDialogs = ({
       setIsReasonMissing(true);
       return;
     }
-    setReason(undefined);
-    setDetails('');
     onStepChange('reported');
   };
 
-  // One pop-up whose content follows the step: iOS can't open a second pop-up while one closes.
-  // It keeps the last step's content while it fades out.
+  // One pop-up whose content follows the step; it keeps the last content while it fades out.
   const [shownStep, setShownStep] = useState(step);
   if (step !== null && step !== shownStep) setShownStep(step);
+
+  // The report form starts empty each time it opens. It's cleared on open, not on close,
+  // so the pop-up doesn't change while it fades out.
+  const [lastStep, setLastStep] = useState(step);
+  if (step !== lastStep) {
+    setLastStep(step);
+    if (step === 'report') {
+      setReason(undefined);
+      setDetails('');
+      setIsReasonMissing(false);
+    }
+  }
 
   const content: Record<SafetyStep, { title: string; message: string; buttons: ReactNode }> = {
     block: {

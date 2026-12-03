@@ -59,7 +59,9 @@ const BookSession = () => {
     getBookingProblem(session, length, bookings, blockedIds) ??
     (isTimeOpen ? null : 'Pick a time to continue.');
 
+  // A new day clears the picked time; tapping the day already shown changes nothing.
   const pickDay = (key: string): void => {
+    if (key === shownDay) return;
     setPickedDay(key);
     setStartsAt(null);
   };
@@ -107,6 +109,7 @@ const BookSession = () => {
             key={option}
             label={`${option} min`}
             variant={option === length ? 'selected' : 'outline'}
+            ticksOnTap={option !== length}
             onPress={() => setPickedLength(option)}
           />
         ))}
@@ -123,6 +126,7 @@ const BookSession = () => {
                 key={dayStart}
                 label={formatDayChip(dayStart)}
                 variant={toKey(dayStart) === shownDay ? 'selected' : 'outline'}
+                ticksOnTap={toKey(dayStart) !== shownDay}
                 onPress={() => pickDay(toKey(dayStart))}
               />
             ))}
@@ -133,6 +137,7 @@ const BookSession = () => {
                 key={item}
                 label={formatTime(item)}
                 variant={item === startsAt ? 'selected' : 'outline'}
+                ticksOnTap={item !== startsAt}
                 onPress={() => setStartsAt(item)}
               />
             ))}
@@ -140,7 +145,7 @@ const BookSession = () => {
         </>
       ) : (
         <Text className="text-muted-foreground">
-          {firstName} has no open times in the next 6 weeks.
+          {firstName} has no open times this month or next.
         </Text>
       )}
 
