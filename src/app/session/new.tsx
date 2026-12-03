@@ -1,16 +1,97 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 
-import { Placeholder } from '@/components/skeleton/Placeholder';
+import { ChoiceChips } from '@/components/common/ChoiceChips';
+import { lengths, topics } from '@/data/sessions';
+import type { Length, Level, Topic } from '@/data/types';
 import { SheetHeader } from '@/primitives/Header';
+import { Input, TextArea } from '@/primitives/Input';
 import { Screen } from '@/primitives/Screen';
+import { useDemoStore } from '@/store/demoStore';
 
-const NewSessionOffer = () => (
-  <Screen header={<SheetHeader title="New session offer" onSave={() => router.back()} />}>
-    <Placeholder
-      label="Title, skill, about, what you'll learn, level, lengths 15 / 30 / 45"
-      className="h-96"
-    />
-  </Screen>
-);
+const levels: Level[] = ['Beginner', 'Intermediate', 'Advanced', 'All levels'];
+
+// Create a session offer: it shows under "Your sessions" on Profile.
+const NewSessionOffer = () => {
+  const createOffer = useDemoStore((state) => state.createOffer);
+  const [title, setTitle] = useState('');
+  const [topic, setTopic] = useState<Topic>('Coding');
+  const [about, setAbout] = useState('');
+  const [learn, setLearn] = useState('');
+  const [level, setLevel] = useState<Level>('Beginner');
+  const [offeredLengths, setOfferedLengths] = useState<Length[]>([15, 30]);
+  // Missing fields only show an error after the first Save tap.
+  const [isChecking, setIsChecking] = useState(false);
+
+  const toggleLength = (length: Length): void =>
+    setOfferedLengths(
+      offeredLengths.includes(length)
+        ? offeredLengths.filter((item) => item !== length)
+        : [...offeredLengths, length].sort((a, b) => a - b),
+    );
+  const save = (): void => {
+    if (!title.trim() || !about.trim() || offeredLengths.length === 0) {
+      setIsChecking(true);
+      return;
+    }
+    createOffer({
+      title: title.trim(),
+      topic,
+      level,
+      lengths: offeredLengths,
+      about: about.trim(),
+      learn: learn
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean),
+    });
+    router.back();
+  };
+
+  return (
+    <Screen header={<SheetHeader title="New session offer" onSave={save} />}>
+      <Input
+        label="Title"
+        placeholder="e.g., Python list comprehensions"
+        value={title}
+        onChangeText={setTitle}
+        error={isChecking && !title.trim() ? 'Add a title.' : undefined}
+      />
+      <ChoiceChips
+        label="Skill"
+        options={topics}
+        isPicked={(item) => item === topic}
+        onPress={setTopic}
+      />
+      <TextArea
+        label="About this session"
+        placeholder="What will you do together?"
+        value={about}
+        onChangeText={setAbout}
+        error={isChecking && !about.trim() ? 'Say what the session is about.' : undefined}
+      />
+      <TextArea
+        label="What they will learn (one per line)"
+        placeholder={'e.g., Write a list comprehension\nAdd a filter'}
+        value={learn}
+        onChangeText={setLearn}
+      />
+      <ChoiceChips
+        label="Level"
+        options={levels}
+        isPicked={(item) => item === level}
+        onPress={setLevel}
+      />
+      <ChoiceChips
+        label="Lengths you offer"
+        options={lengths}
+        isPicked={(item) => offeredLengths.includes(item)}
+        onPress={toggleLength}
+        formatOption={(item) => `${item} min`}
+        error={isChecking && offeredLengths.length === 0 ? 'Pick at least one length.' : undefined}
+      />
+    </Screen>
+  );
+};
 
 export default NewSessionOffer;
