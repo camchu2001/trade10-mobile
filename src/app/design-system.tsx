@@ -1,4 +1,4 @@
-import Calendar from 'lucide-react-native/icons/calendar';
+import CalendarIcon from 'lucide-react-native/icons/calendar';
 import List from 'lucide-react-native/icons/list';
 import Plus from 'lucide-react-native/icons/plus';
 import { type ReactNode, useState } from 'react';
@@ -7,18 +7,23 @@ import { View } from 'react-native';
 import { cn } from '@/lib/cn';
 import { Avatar } from '@/primitives/Avatar';
 import { Button, ButtonIcon, ButtonText } from '@/primitives/Button';
+import { Calendar } from '@/primitives/Calendar';
 import { Card } from '@/primitives/Card';
 import { Chip } from '@/primitives/Chip';
+import { CreditPill } from '@/primitives/CreditPill';
 import { Dialog } from '@/primitives/Dialog';
 import { Header, SheetHeader } from '@/primitives/Header';
 import { Icon } from '@/primitives/Icon';
 import { Input, TextArea } from '@/primitives/Input';
 import { ListRow } from '@/primitives/ListRow';
 import { PageTitle } from '@/primitives/PageTitle';
+import { RadioGroup } from '@/primitives/RadioGroup';
 import { Screen } from '@/primitives/Screen';
 import { SearchBar } from '@/primitives/SearchBar';
 import { SegmentedControl } from '@/primitives/SegmentedControl';
+import { StarRating } from '@/primitives/StarRating';
 import { SuccessHeader } from '@/primitives/SuccessHeader';
+import { Switch } from '@/primitives/Switch';
 import { Text } from '@/primitives/Text';
 
 // Class names are written out in full so NativeWind can find them.
@@ -56,8 +61,19 @@ const tabs = [
 ];
 const views = [
   { value: 'list', label: 'List', icon: List },
-  { value: 'calendar', label: 'Calendar', icon: Calendar },
+  { value: 'calendar', label: 'Calendar', icon: CalendarIcon },
 ];
+const reasons = [
+  { value: 'behavior', label: 'Inappropriate behavior' },
+  { value: 'spam', label: 'Spam or scam' },
+  { value: 'other', label: 'Other' },
+];
+
+// Sample days, counted from the real today.
+const getDayFromToday = (days: number): Date => {
+  const today = new Date();
+  return new Date(today.getFullYear(), today.getMonth(), today.getDate() + days);
+};
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <View className="mt-6 gap-3">
@@ -80,6 +96,11 @@ const DesignSystem = () => {
   const [isPicked, setIsPicked] = useState(false);
   const [tags, setTags] = useState(skills);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [day, setDay] = useState(() => getDayFromToday(0));
+  const [openDay, setOpenDay] = useState(() => getDayFromToday(1));
+  const [reason, setReason] = useState<string>();
+  const [stars, setStars] = useState(0);
+  const [isRepeating, setIsRepeating] = useState(true);
   const closeDialog = (): void => setIsDialogOpen(false);
 
   return (
@@ -110,6 +131,9 @@ const DesignSystem = () => {
               </Button>
             ))}
             <Button variant={variant} size="icon" accessibilityLabel={`${variant} icon`}>
+              <ButtonIcon as={Plus} />
+            </Button>
+            <Button variant={variant} size="icon-sm" accessibilityLabel={`${variant} small icon`}>
               <ButtonIcon as={Plus} />
             </Button>
           </Row>
@@ -144,6 +168,9 @@ const DesignSystem = () => {
             />
           ))}
           <Chip label="Reset" size="sm" variant="muted" onPress={() => setTags(skills)} />
+        </Row>
+        <Row>
+          <CreditPill minutes={45} />
         </Row>
       </Section>
 
@@ -201,6 +228,35 @@ const DesignSystem = () => {
             <Icon key={size} as={Plus} size={size} />
           ))}
         </Row>
+      </Section>
+
+      <Section title="Calendar">
+        <Calendar
+          selectedDay={day}
+          onSelect={setDay}
+          busyDays={[-9, -2, 0, 2, 5].map(getDayFromToday)}>
+          <Text variant="body-small" className="text-muted-foreground">
+            Dots mark days with a session
+          </Text>
+        </Calendar>
+        <Calendar
+          selectedDay={openDay}
+          onSelect={setOpenDay}
+          busyDays={[1, 2, 4, 7, 9].map(getDayFromToday)}
+          onlyBusyDays
+          busyLabel="has open times"
+        />
+      </Section>
+
+      <Section title="Choices">
+        <RadioGroup options={reasons} value={reason} onChange={setReason} />
+        <StarRating value={stars} onChange={setStars} />
+        <StarRating value={4} />
+        <Switch
+          label="Repeat these times every week"
+          value={isRepeating}
+          onChange={setIsRepeating}
+        />
       </Section>
 
       <Section title="Page pieces">

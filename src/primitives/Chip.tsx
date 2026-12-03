@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
+import type { LucideIcon } from 'lucide-react-native';
 import X from 'lucide-react-native/icons/x';
 import { Pressable, View } from 'react-native';
 
@@ -29,6 +30,8 @@ const tapPadding: Record<ChipSize, number> = {
 
 type ChipProps = VariantProps<typeof chipVariants> & {
   label: string;
+  // Shown before the label, like the credit pill's clock.
+  icon?: LucideIcon;
   onPress?: () => void;
   onRemove?: () => void;
   className?: string;
@@ -38,6 +41,7 @@ type ChipProps = VariantProps<typeof chipVariants> & {
 // Without `onPress` or `onRemove` it's a plain tag, not a button.
 export const Chip = ({
   label,
+  icon,
   variant = 'outline',
   size = 'md',
   onPress,
@@ -47,6 +51,7 @@ export const Chip = ({
   const textColor = variant === 'selected' ? 'text-primary-foreground' : 'text-foreground';
   const content = (
     <>
+      {icon ? <Icon as={icon} size="sm" className={textColor} /> : null}
       <Text variant={size === 'sm' ? 'label' : 'body-small'} className={textColor}>
         {label}
       </Text>

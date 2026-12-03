@@ -34,7 +34,7 @@ One-time setup: create an access token on expo.dev (**Account settings** → **A
 ## Layout
 
 - `src/app/`: screens. Each file is a route (Expo Router). `(tabs)/` holds the 4 tabs; the other pages open on top of them.
-- `src/primitives/`: shared base components (Text, Button, Icon, Avatar, Chip, Card, Input, TextArea, SearchBar, SegmentedControl, Dialog, Header, PageTitle, ListRow, Screen, SuccessHeader). Use these, not raw React Native ones.
+- `src/primitives/`: shared base components (Text, Button, Icon, Avatar, Chip, Card, Input, TextArea, SearchBar, SegmentedControl, Dialog, Calendar, RadioGroup, StarRating, Switch, CreditPill, Header, PageTitle, ListRow, Screen, SuccessHeader). Use these, not raw React Native ones.
 - Design system preview: a hidden page with every color, text size and base component. Long-press the version line at the bottom of Profile.
 - `src/components/<area>/`: pieces for one area. `skeleton/` holds temporary stand-ins (grey `Placeholder` boxes, `SearchLink`, `CreditLink`) that later steps replace.
 - `src/lib/cn.ts`: joins class names; when two set the same thing, the last wins.
@@ -49,7 +49,7 @@ One-time setup: create an access token on expo.dev (**Account settings** → **A
 - NativeWind: Tailwind classes on React Native views, e.g. `className="bg-background p-5"`.
 - Only the design system's colors, text sizes and corners exist. Tailwind's own (`bg-gray-100`, `text-sm`, `rounded-xl`) do nothing. Spacing is Tailwind's 4px scale (`p-4` = 16px).
 - Font: Inter, loaded behind the splash screen.
-- Icons: Lucide, imported one at a time (`import House from 'lucide-react-native/icons/house'`) so only the icons we use ship. Color them with a text class: `<Icon as={House} className="text-muted-foreground" />`.
+- Icons: Lucide, imported one at a time (`import House from 'lucide-react-native/icons/house'`) so only the icons we use ship. Color them with a text class: `<Icon as={House} className="text-muted-foreground" />`. Add `filled` to fill the shape in the same color (a filled star).
 - Prettier sorts the classes (`pnpm format`).
 
 Only use libraries that ship inside Expo Go. A custom native module would stop the app from opening in Expo Go.

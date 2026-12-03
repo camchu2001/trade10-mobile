@@ -21,6 +21,7 @@ const buttonVariants = cva('flex-row items-center justify-center gap-2 active:op
       md: 'h-10 rounded-md px-4',
       lg: 'h-12 rounded-md px-5',
       icon: 'size-10 rounded-full',
+      'icon-sm': 'size-8 rounded-full',
     },
   },
   defaultVariants: { variant: 'primary', size: 'md' },
@@ -44,6 +45,7 @@ const tapPadding: Record<ButtonSize, number> = {
   md: (minTapSize - 40) / 2,
   lg: 0,
   icon: (minTapSize - 40) / 2,
+  'icon-sm': (minTapSize - 32) / 2,
 };
 
 const ButtonContext = createContext<{ variant: ButtonVariant; size: ButtonSize }>({
