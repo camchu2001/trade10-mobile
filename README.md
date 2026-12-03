@@ -34,7 +34,8 @@ One-time setup: create an access token on expo.dev (**Account settings** → **A
 ## Layout
 
 - `src/app/`: screens. Each file is a route (Expo Router). `(tabs)/` holds the 4 tabs; the other pages open on top of them.
-- `src/primitives/`: shared base components (Text, Button, Icon, Avatar, Header, PageTitle, ListRow, Screen, SuccessHeader). Use these, not raw React Native ones.
+- `src/primitives/`: shared base components (Text, Button, Icon, Avatar, Chip, Card, Input, TextArea, SearchBar, SegmentedControl, Dialog, Header, PageTitle, ListRow, Screen, SuccessHeader). Use these, not raw React Native ones.
+- Design system preview: a hidden page with every color, text size and base component. Long-press the version line at the bottom of Profile.
 - `src/components/<area>/`: pieces for one area. `skeleton/` holds temporary stand-ins (grey `Placeholder` boxes, `SearchLink`, `CreditLink`) that later steps replace.
 - `src/lib/cn.ts`: joins class names; when two set the same thing, the last wins.
 - `src/global.css`: color variables, named by job (`background`, `primary`, `muted`…). Grey for now; the real palette only changes this file.

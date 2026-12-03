@@ -14,6 +14,7 @@ const buttonVariants = cva('flex-row items-center justify-center gap-2 active:op
       secondary: 'border border-primary bg-background',
       muted: 'bg-muted',
       ghost: 'bg-transparent',
+      destructive: 'bg-destructive',
     },
     size: {
       sm: 'h-8 rounded-full px-4',
@@ -33,6 +34,8 @@ const contentColor: Record<ButtonVariant, string> = {
   secondary: 'text-foreground',
   muted: 'text-foreground',
   ghost: 'text-foreground',
+  // White, like primary, until a destructive text color is decided.
+  destructive: 'text-primary-foreground',
 };
 
 // Pads small buttons' touch area up to 44×44 without changing how they look.
