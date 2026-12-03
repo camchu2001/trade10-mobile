@@ -10,7 +10,8 @@ import type {
   Profile,
   Session,
 } from '@/data/types';
-import { getBalance } from '@/store/selectors';
+import { toDayKey } from '@/lib/dates';
+import { getBookingProblem, getJoinProblem, getMyTimes } from '@/store/selectors';
 
 type NewBooking = { sessionId: string; length: Length; startsAt: string; notes: BookingNotes };
 type NewRequest = Omit<CommunityRequest, 'id' | 'authorId' | 'postedAt'>;
@@ -23,9 +24,12 @@ type DemoStore = SeedData & {
   endCall: (id: string) => void;
   rateSession: (id: string, rating: number, review: string) => void;
   postRequest: (request: NewRequest) => string;
+  offerHelp: (requestId: string) => void;
   blockTeacher: (teacherId: string) => void;
   updateProfile: (changes: Partial<Profile>) => void;
   createOffer: (offer: NewOffer) => string;
+  setMyTimes: (day: Date, times: string[]) => void;
+  setRepeatsWeekly: (day: Date, repeats: boolean) => void;
   resetDemoData: () => void;
 };
 
@@ -46,8 +50,7 @@ export const useDemoStore = create<DemoStore>()((set, get) => ({
   bookSession: (booking) => {
     const { sessions, bookings, blockedIds } = get();
     const session = sessions.find((item) => item.id === booking.sessionId);
-    if (!session || session.teacherId === ME || blockedIds.includes(session.teacherId)) return null;
-    if (getBalance(bookings) < booking.length) return null;
+    if (!session || getBookingProblem(session, booking.length, bookings, blockedIds)) return null;
     const id = createId('booking');
     const added: Booking = {
       ...booking,
@@ -71,9 +74,8 @@ export const useDemoStore = create<DemoStore>()((set, get) => ({
   joinCall: (id) => {
     const { bookings } = get();
     const booking = bookings.find((item) => item.id === id);
-    if (!booking) return false;
+    if (!booking || getJoinProblem(booking, bookings)) return false;
     if (booking.joinedAt) return true;
-    if (getBalance(bookings) < booking.length) return false;
     const joinedAt = new Date().toISOString();
     set({ bookings: updateBooking(bookings, id, (item) => ({ ...item, joinedAt })) });
     return true;
@@ -98,6 +100,9 @@ export const useDemoStore = create<DemoStore>()((set, get) => ({
     return id;
   },
 
+  offerHelp: (requestId) =>
+    set(({ offeredRequestIds }) => ({ offeredRequestIds: [...offeredRequestIds, requestId] })),
+
   // Hides the teacher everywhere and cancels the bookings with them you haven't joined.
   blockTeacher: (teacherId) =>
     set(({ blockedIds, bookings }) => ({
@@ -117,6 +122,33 @@ export const useDemoStore = create<DemoStore>()((set, get) => ({
     set(({ sessions }) => ({ sessions: [added, ...sessions] }));
     return id;
   },
+
+  // Changes the day's times. If the day repeats weekly, every week's same weekday changes too.
+  setMyTimes: (day, times) =>
+    set(({ availability }) => {
+      const sorted = [...times].sort();
+      const key = toDayKey(day);
+      if (key in availability.dayTimes) {
+        return {
+          availability: { ...availability, dayTimes: { ...availability.dayTimes, [key]: sorted } },
+        };
+      }
+      const weeklyTimes = { ...availability.weeklyTimes, [day.getDay()]: sorted };
+      return { availability: { ...availability, weeklyTimes } };
+    }),
+
+  // On: the day's times become that weekday's times every week. Off: they apply to this day only.
+  setRepeatsWeekly: (day, repeats) =>
+    set(({ availability }) => {
+      const key = toDayKey(day);
+      const times = getMyTimes(availability, day);
+      const { [key]: _removed, ...dayTimes } = availability.dayTimes;
+      if (repeats) {
+        const weeklyTimes = { ...availability.weeklyTimes, [day.getDay()]: times };
+        return { availability: { weeklyTimes, dayTimes } };
+      }
+      return { availability: { ...availability, dayTimes: { ...dayTimes, [key]: times } } };
+    }),
 
   resetDemoData: () => set(createSeed()),
 }));

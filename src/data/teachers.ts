@@ -77,3 +77,6 @@ export const teachers: Teacher[] = [
     times: ['12:30', '20:00'],
   },
 ];
+
+export const getTeacher = (id: string): Teacher | undefined =>
+  teachers.find((teacher) => teacher.id === id);
