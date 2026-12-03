@@ -1,11 +1,12 @@
-import { remapProps } from 'nativewind';
+import { cssInterop } from 'nativewind';
 import type { ReactNode } from 'react';
 import { Modal, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { Text } from '@/primitives/Text';
 
-remapProps(KeyboardAvoidingView, { className: 'style' });
+// cssInterop, not remapProps: on phones, the animated view inside drops remapProps' styles.
+cssInterop(KeyboardAvoidingView, { className: 'style' });
 
 type DialogProps = {
   visible: boolean;

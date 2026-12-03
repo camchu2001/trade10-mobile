@@ -12,7 +12,7 @@ import Video from 'lucide-react-native/icons/video';
 import VideoOff from 'lucide-react-native/icons/video-off';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GoneScreen } from '@/components/common/GoneScreen';
 import { BlockReportDialogs, type SafetyStep } from '@/components/safety/BlockReportDialogs';
@@ -78,6 +78,9 @@ const VideoCall = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [safetyStep, setSafetyStep] = useState<SafetyStep | null>(null);
   const person = booking ? getTeacher(booking.personId) : undefined;
+  // Measured from the whole phone screen, so the top row clears the notch on this
+  // full-screen page too.
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -104,7 +107,9 @@ const VideoCall = () => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-call">
+    <View
+      className="flex-1 bg-call"
+      style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
       <StatusBar style="light" />
       <View className="flex-1 px-5 pt-4">
         <View className="z-10 flex-row items-center justify-center">
@@ -185,7 +190,7 @@ const VideoCall = () => {
         onStepChange={setSafetyStep}
         onBlockDone={leaveAfterBlock}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 

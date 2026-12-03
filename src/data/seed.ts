@@ -128,7 +128,7 @@ const createRequests = (): CommunityRequest[] => [
   },
 ];
 
-// Called at launch and on reset, so dates are always counted from today.
+// Called at launch, so dates are always counted from today.
 export const createSeed = (): SeedData => ({
   profile,
   sessions: seedSessions,
