@@ -7,11 +7,14 @@ import { iconSize } from '@/theme/tokens';
 type ColoredIconProps = Omit<LucideProps, 'size'> & {
   as: LucideIcon;
   size: number;
+  filled?: boolean;
   className?: string;
 };
 
-const ColoredIcon = ({ as: IconComponent, ...props }: ColoredIconProps) => (
-  <IconComponent {...props} />
+// `filled` paints the shape in the icon's color too (a filled star). On web `color` is unset, so
+// currentColor takes the class color. Only pass `fill` when set: undefined would fill every icon.
+const ColoredIcon = ({ as: IconComponent, filled, ...props }: ColoredIconProps) => (
+  <IconComponent {...props} {...(filled ? { fill: props.color ?? 'currentColor' } : {})} />
 );
 
 // Lets a text color class (e.g. text-muted-foreground) set the icon's color.
