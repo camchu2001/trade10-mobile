@@ -1,37 +1,125 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import type { LucideIcon } from 'lucide-react-native';
+import CalendarIcon from 'lucide-react-native/icons/calendar';
+import CalendarX from 'lucide-react-native/icons/calendar-x';
+import History from 'lucide-react-native/icons/history';
+import List from 'lucide-react-native/icons/list';
+import { useState } from 'react';
+import { View } from 'react-native';
 
-import { Placeholder } from '@/components/skeleton/Placeholder';
+import { BookingRow } from '@/components/sessions/BookingRow';
+import type { Booking } from '@/data/types';
+import { formatLongDay, toDayKey, toStartOfDay } from '@/lib/dates';
 import { Button, ButtonText } from '@/primitives/Button';
-import { ListRow } from '@/primitives/ListRow';
+import { Calendar } from '@/primitives/Calendar';
+import { Chip } from '@/primitives/Chip';
+import { EmptyState } from '@/primitives/EmptyState';
 import { PageTitle } from '@/primitives/PageTitle';
 import { Screen } from '@/primitives/Screen';
+import { SegmentedControl } from '@/primitives/SegmentedControl';
+import { Text } from '@/primitives/Text';
+import { useDemoStore } from '@/store/demoStore';
 
-const MySessions = () => (
-  <Screen>
-    <PageTitle title="My Sessions" />
-    <Placeholder label="Upcoming / Past, list / calendar switch" className="h-10" />
-    <ListRow
-      title="Spanish conversation"
-      subtitle="with Lucía · Today, 4:30 PM"
-      onPress={() => router.push('/booking/1')}
-      action={
-        <Button size="sm" onPress={() => router.push('/call/1')}>
-          <ButtonText>Join</ButtonText>
-        </Button>
-      }
-    />
-    <ListRow
-      title="Beginner guitar chords"
-      subtitle="with Jordan · Tue, 10:00 AM"
-      onPress={() => router.push('/booking/2')}
-      action={
-        <Button size="sm" onPress={() => router.push('/call/2')}>
-          <ButtonText>Join</ButtonText>
-        </Button>
-      }
-    />
-    <Placeholder label="Past sessions and calendar view" className="h-32" />
-  </Screen>
-);
+type SessionsView = 'list' | 'calendar';
+
+const viewOptions: { value: SessionsView; label: string; icon: LucideIcon }[] = [
+  { value: 'list', label: 'List view', icon: List },
+  { value: 'calendar', label: 'Calendar view', icon: CalendarIcon },
+];
+
+const byStartTime = (a: Booking, b: Booking): number => a.startsAt.localeCompare(b.startsAt);
+
+// Upcoming / Past and list / calendar live in the link (?tab=past&view=calendar),
+// so other pages can open the right one.
+const MySessions = () => {
+  const params = useLocalSearchParams<{ tab?: string; view?: string }>();
+  const tab = params.tab === 'past' ? 'past' : 'upcoming';
+  const view: SessionsView = params.view === 'calendar' ? 'calendar' : 'list';
+  const bookings = useDemoStore((state) => state.bookings);
+  const [selectedDay, setSelectedDay] = useState(() => toStartOfDay(new Date()));
+
+  const upcoming = bookings.filter((booking) => booking.status === 'upcoming').sort(byStartTime);
+  const past = bookings
+    .filter((booking) => booking.status === 'done')
+    .sort((a, b) => byStartTime(b, a));
+  const dayBookings = bookings
+    .filter((booking) => toDayKey(new Date(booking.startsAt)) === toDayKey(selectedDay))
+    .sort(byStartTime);
+  const isTodaySelected = toDayKey(selectedDay) === toDayKey(new Date());
+  const shownList = tab === 'upcoming' ? upcoming : past;
+
+  return (
+    <Screen>
+      <PageTitle title="My Sessions">
+        <SegmentedControl
+          size="sm"
+          options={viewOptions}
+          value={view}
+          onChange={(value) => router.setParams({ view: value })}
+        />
+      </PageTitle>
+
+      {view === 'list' ? (
+        <>
+          <View className="flex-row gap-2">
+            <Chip
+              label={`Upcoming (${upcoming.length})`}
+              variant={tab === 'upcoming' ? 'selected' : 'outline'}
+              ticksOnTap={tab !== 'upcoming'}
+              onPress={() => router.setParams({ tab: 'upcoming' })}
+            />
+            <Chip
+              label={`Past (${past.length})`}
+              variant={tab === 'past' ? 'selected' : 'outline'}
+              ticksOnTap={tab !== 'past'}
+              onPress={() => router.setParams({ tab: 'past' })}
+            />
+          </View>
+          {shownList.map((booking) => (
+            <BookingRow key={booking.id} booking={booking} />
+          ))}
+          {shownList.length === 0 && tab === 'upcoming' ? (
+            <EmptyState
+              icon={CalendarX}
+              title="No upcoming sessions"
+              message="Sessions you book show up here.">
+              <Button onPress={() => router.push('/search')}>
+                <ButtonText>Find a session</ButtonText>
+              </Button>
+            </EmptyState>
+          ) : null}
+          {shownList.length === 0 && tab === 'past' ? (
+            <EmptyState
+              icon={History}
+              title="No past sessions yet"
+              message="Sessions you finish show up here, with your rating."
+            />
+          ) : null}
+        </>
+      ) : (
+        <>
+          <Calendar
+            selectedDay={selectedDay}
+            onSelect={setSelectedDay}
+            busyDays={bookings.map((booking) => new Date(booking.startsAt))}
+            busyLabel="has a session">
+            <Text variant="label" className="px-1 text-muted-foreground">
+              Dots mark days with a session
+            </Text>
+          </Calendar>
+          <Text variant="subhead" className="mt-3">
+            {isTodaySelected ? `Today · ${formatLongDay(selectedDay)}` : formatLongDay(selectedDay)}
+          </Text>
+          {dayBookings.map((booking) => (
+            <BookingRow key={booking.id} booking={booking} />
+          ))}
+          {dayBookings.length === 0 ? (
+            <Text className="text-muted-foreground">No sessions this day.</Text>
+          ) : null}
+        </>
+      )}
+    </Screen>
+  );
+};
 
 export default MySessions;

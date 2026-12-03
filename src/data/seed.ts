@@ -1,5 +1,12 @@
 import { seedSessions } from '@/data/sessions';
-import type { Booking, BookingNotes, CommunityRequest, Profile, Session } from '@/data/types';
+import type {
+  Availability,
+  Booking,
+  BookingNotes,
+  CommunityRequest,
+  Profile,
+  Session,
+} from '@/data/types';
 import { getDateFromToday, getDateHoursAgo } from '@/lib/dates';
 
 // Everything a tester can change.
@@ -9,6 +16,9 @@ export type SeedData = {
   bookings: Booking[];
   requests: CommunityRequest[];
   blockedIds: string[];
+  // Community requests you tapped "Offer to help" on.
+  offeredRequestIds: string[];
+  availability: Availability;
 };
 
 const profile: Profile = {
@@ -18,6 +28,17 @@ const profile: Profile = {
   skills: ['Python', 'Resume review'],
   experience: 'Python teaching assistant for 2 semesters · Taught 2 sessions on Trade 10',
   interests: ['Baking', 'Spanish', 'Photography', 'Guitar'],
+};
+
+// Tuesday, Wednesday, Thursday and Saturday, like the Figma frame.
+const availability: Availability = {
+  weeklyTimes: {
+    2: ['10:00', '15:00', '17:30'],
+    3: ['10:00', '15:00'],
+    4: ['17:30'],
+    6: ['11:00'],
+  },
+  dayTimes: {},
 };
 
 const noNotes: BookingNotes = { practicing: '', needHelp: '', feedback: '' };
@@ -114,4 +135,6 @@ export const createSeed = (): SeedData => ({
   bookings: createBookings(),
   requests: createRequests(),
   blockedIds: [],
+  offeredRequestIds: [],
+  availability,
 });

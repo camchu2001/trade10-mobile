@@ -18,6 +18,13 @@ export type Teacher = {
   times: string[];
 };
 
+// Your open times. `weeklyTimes` repeat every week (key = weekday); `dayTimes` replace them on
+// one day only (key = toDayKey).
+export type Availability = {
+  weeklyTimes: Record<number, string[]>;
+  dayTimes: Record<string, string[]>;
+};
+
 export type Profile = {
   name: string;
   headline: string;
