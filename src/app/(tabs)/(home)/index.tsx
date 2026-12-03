@@ -1,6 +1,5 @@
 import { type Href, router } from 'expo-router';
 import CalendarX from 'lucide-react-native/icons/calendar-x';
-import { useState } from 'react';
 import { View } from 'react-native';
 
 import { BookingRow } from '@/components/sessions/BookingRow';
@@ -13,7 +12,6 @@ import { Avatar } from '@/primitives/Avatar';
 import { Button, ButtonText } from '@/primitives/Button';
 import { Chip } from '@/primitives/Chip';
 import { CreditPill } from '@/primitives/CreditPill';
-import { Dialog } from '@/primitives/Dialog';
 import { EmptyState } from '@/primitives/EmptyState';
 import { ListRow } from '@/primitives/ListRow';
 import { PageTitle } from '@/primitives/PageTitle';
@@ -47,8 +45,6 @@ const Home = () => {
   const sessions = useDemoStore((state) => state.sessions);
   const bookings = useDemoStore((state) => state.bookings);
   const blockedIds = useDemoStore((state) => state.blockedIds);
-  const resetDemoData = useDemoStore((state) => state.resetDemoData);
-  const [isResetOpen, setIsResetOpen] = useState(false);
 
   const bookable = getBookableSessions(sessions, blockedIds);
   const featured = bookable.filter((session) => session.isFeatured);
@@ -57,16 +53,17 @@ const Home = () => {
     .filter((booking) => booking.status === 'upcoming')
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
 
-  const reset = (): void => {
-    resetDemoData();
-    setIsResetOpen(false);
-  };
-
   return (
     <Screen>
-      <PageTitle title="Trade10" onHoldTitle={() => setIsResetOpen(true)}>
+      <PageTitle title="Trade10">
         <CreditPill minutes={getBalance(bookings)} />
-        <Avatar size="sm" />
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          accessibilityLabel="Your profile"
+          onPress={() => router.navigate('/profile')}>
+          <Avatar size="sm" />
+        </Button>
       </PageTitle>
       <View>
         <Text variant="body-small" className="text-muted-foreground">
@@ -115,19 +112,6 @@ const Home = () => {
           </Button>
         </EmptyState>
       )}
-
-      <Dialog
-        visible={isResetOpen}
-        title="Reset demo data?"
-        message="Puts every session, booking, request and your profile back to the start, for the next tester."
-        onClose={() => setIsResetOpen(false)}>
-        <Button variant="destructive" size="lg" onPress={reset}>
-          <ButtonText>Reset</ButtonText>
-        </Button>
-        <Button variant="secondary" size="lg" onPress={() => setIsResetOpen(false)}>
-          <ButtonText>Cancel</ButtonText>
-        </Button>
-      </Dialog>
     </Screen>
   );
 };

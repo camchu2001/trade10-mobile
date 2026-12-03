@@ -30,7 +30,6 @@ type DemoStore = SeedData & {
   createOffer: (offer: NewOffer) => string;
   setMyTimes: (day: Date, times: string[]) => void;
   setRepeatsWeekly: (day: Date, repeats: boolean) => void;
-  resetDemoData: () => void;
 };
 
 let idCount = 0;
@@ -149,6 +148,4 @@ export const useDemoStore = create<DemoStore>()((set, get) => ({
       }
       return { availability: { ...availability, dayTimes: { ...dayTimes, [key]: times } } };
     }),
-
-  resetDemoData: () => set(createSeed()),
 }));

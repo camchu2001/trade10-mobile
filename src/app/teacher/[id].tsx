@@ -71,9 +71,10 @@ const TeacherProfile = () => {
     setChosenTime(time);
     setIsChoosingSession(true);
   };
-  const leave = (): void => {
+  // After blocking, go Home: the page behind may show this teacher's session, now gone.
+  const leaveToHome = (): void => {
     setIsLeaving(true);
-    router.back();
+    router.dismissTo('/');
   };
 
   return (
@@ -172,7 +173,7 @@ const TeacherProfile = () => {
         person={teacher}
         step={safetyStep}
         onStepChange={setSafetyStep}
-        onBlockDone={leave}
+        onBlockDone={leaveToHome}
       />
     </Screen>
   );
