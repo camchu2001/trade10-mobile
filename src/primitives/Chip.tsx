@@ -4,6 +4,7 @@ import X from 'lucide-react-native/icons/x';
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { playSelectionHaptic } from '@/lib/haptics';
 import { Icon } from '@/primitives/Icon';
 import { Text } from '@/primitives/Text';
 import { minTapSize } from '@/theme/tokens';
@@ -34,6 +35,8 @@ type ChipProps = VariantProps<typeof chipVariants> & {
   icon?: LucideIcon;
   onPress?: () => void;
   onRemove?: () => void;
+  // A light tick on tap. For chips that pick or remove something, not links like CreditPill.
+  ticksOnTap?: boolean;
   className?: string;
 };
 
@@ -46,6 +49,7 @@ export const Chip = ({
   size = 'md',
   onPress,
   onRemove,
+  ticksOnTap,
   className,
 }: ChipProps) => {
   const textColor = variant === 'selected' ? 'text-primary-foreground' : 'text-foreground';
@@ -67,7 +71,10 @@ export const Chip = ({
       accessibilityLabel={onRemove ? `Remove ${label}` : label}
       accessibilityState={{ selected: variant === 'selected' }}
       hitSlop={tapPadding[size ?? 'md']}
-      onPress={onRemove ?? onPress}
+      onPress={() => {
+        if (ticksOnTap) playSelectionHaptic();
+        (onRemove ?? onPress)?.();
+      }}
       className={cn(classes, 'active:opacity-80')}>
       {content}
     </Pressable>

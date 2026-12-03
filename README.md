@@ -39,9 +39,10 @@ One-time setup: create an access token on expo.dev (**Account settings** → **A
 - `src/components/<area>/`: pieces for one area. `skeleton/` holds temporary stand-ins (grey `Placeholder` boxes, `SearchLink`, `CreditLink`) that later steps replace.
 - `src/lib/cn.ts`: joins class names; when two set the same thing, the last wins.
 - `src/lib/dates.ts`: date math for the seed data, counted from the phone's today.
+- `src/lib/haptics.ts`: `playSelectionHaptic` (a light tick when a pick changes) and `playSuccessHaptic` (a buzz when something is done).
 - `src/global.css`: color variables, named by job (`background`, `primary`, `muted`…). Grey for now; the real palette only changes this file.
 - `tailwind.config.js`: turns the colors, text sizes (`text-display` … `text-label`), Inter font weights and corners (`rounded-sm|md|lg|full`) into classes.
-- `src/theme/tokens.ts`: numbers for props that can't take a class (icon sizes, the 44×44 tap area, the largest text size, the gap above the keyboard).
+- `src/theme/tokens.ts`: numbers for props that can't take a class (icon sizes, the 44×44 tap area, the largest text size, the gap above the keyboard, how long small moves take).
 - `src/data/`: seed data (you, teachers, sessions, bookings, community requests), hardcoded. The app starts from it on every launch.
 - `src/store/`: one Zustand store (`useDemoStore`) that starts from the seed; taps change it. Nothing is saved on the phone, so fully closing the app resets it. `selectors.ts` holds read helpers (credit balance, open times).
 - `assets/`: icon, splash, images and fonts.
@@ -62,3 +63,11 @@ Only use libraries that ship inside Expo Go. A custom native module would stop t
 - Nothing to show: `EmptyState` (icon, title, one line, optional buttons). Something failed: `ErrorState` with "Try again".
 - Keyboard: `Screen` scrolls the focused text box above the keyboard, and tapping or dragging the page closes it. Pass `footer` to pin a button at the bottom that rides above the keyboard; it's for pages opened on top of the tabs. `Dialog` moves up too. This uses `react-native-keyboard-controller`, which ships inside Expo Go; the app root is wrapped in its `KeyboardProvider`.
 - Text grows with the phone's text size setting, up to 1.5×.
+- Crash screen: if a page breaks while drawing, the whole app shows `ErrorState` with "Try again" (the `ErrorBoundary` in `src/app/_layout.tsx`). Taps that break don't reach it; only drawing does.
+
+## Motion and haptics
+
+- Tabs cross-fade. Done pages (booked, published, session complete) fade in over the form they replace. Other pages use the phone's normal slide.
+- The `Switch` thumb slides (Reanimated).
+- With Reduce Motion on, the tabs and the switch don't animate. The setting is read when the app opens.
+- Haptics (`expo-haptics`, ships inside Expo Go): a light tick when a tab, option, star, day or switch changes, and a success buzz when a done page opens. Chips tick only with `ticksOnTap` (pick or remove chips, not links like `CreditPill`). Buttons don't buzz.

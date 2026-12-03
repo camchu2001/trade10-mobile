@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { playSelectionHaptic } from '@/lib/haptics';
 import { Button, ButtonIcon } from '@/primitives/Button';
 import { Text } from '@/primitives/Text';
 
@@ -128,7 +129,10 @@ export const Calendar = ({
                   accessibilityLabel={isBusy ? `${label}, ${busyLabel}` : label}
                   accessibilityState={{ selected: isSelected, disabled: isDisabled }}
                   disabled={isDisabled}
-                  onPress={() => onSelect(day)}
+                  onPress={() => {
+                    if (!isSelected) playSelectionHaptic();
+                    onSelect(day);
+                  }}
                   className="h-11 flex-1 items-center justify-center active:opacity-80">
                   <View
                     className={cn(

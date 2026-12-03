@@ -7,6 +7,7 @@ import Users from 'lucide-react-native/icons/users';
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { playSelectionHaptic } from '@/lib/haptics';
 import { Icon } from '@/primitives/Icon';
 import { Text } from '@/primitives/Text';
 
@@ -31,7 +32,9 @@ export const TabBar = ({ state, emitter, navigateToTab, insets }: BottomTabBarPr
           target: route.key,
           canPreventDefault: true,
         });
-        if (!isActive && !event.defaultPrevented) navigateToTab(route.key);
+        if (isActive || event.defaultPrevented) return;
+        playSelectionHaptic();
+        navigateToTab(route.key);
       };
       return (
         <Pressable

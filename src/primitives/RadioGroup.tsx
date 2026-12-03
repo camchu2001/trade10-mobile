@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { playSelectionHaptic } from '@/lib/haptics';
 import { Text } from '@/primitives/Text';
 
 type RadioOption<T extends string> = { value: T; label: string };
@@ -29,7 +30,10 @@ export const RadioGroup = <T extends string>({
           accessibilityRole="radio"
           accessibilityLabel={option.label}
           accessibilityState={{ checked: isSelected }}
-          onPress={() => onChange(option.value)}
+          onPress={() => {
+            if (!isSelected) playSelectionHaptic();
+            onChange(option.value);
+          }}
           className="min-h-11 flex-row items-center gap-3 active:opacity-80">
           <View
             className={cn(
