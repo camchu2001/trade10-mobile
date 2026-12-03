@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { DayTimes } from '@/components/people/DayTimes';
 import { formatLongDay, formatTime, toStartOfDay } from '@/lib/dates';
-import { Button, ButtonText } from '@/primitives/Button';
+import { Button, ButtonIcon, ButtonText } from '@/primitives/Button';
 import { Calendar } from '@/primitives/Calendar';
 import { Chip } from '@/primitives/Chip';
 import { Dialog } from '@/primitives/Dialog';
@@ -38,11 +38,17 @@ export const AvailabilityEditor = () => {
   const setRepeatsWeekly = useDemoStore((state) => state.setRepeatsWeekly);
   const [selectedDay, setSelectedDay] = useState(() => toStartOfDay(new Date()));
   const [isAdding, setIsAdding] = useState(false);
+  // The pop-up's times are kept from when it opened, so the list doesn't change while it fades.
+  const [freeTimes, setFreeTimes] = useState<string[]>([]);
 
   const times = getMyTimes(availability, selectedDay);
   const repeats = isRepeatingWeekly(availability, selectedDay);
   const busyDays = getNearbyDays().filter((day) => getMyTimes(availability, day).length > 0);
 
+  const openAdd = (): void => {
+    setFreeTimes(timeOptions.filter((time) => !times.includes(time)));
+    setIsAdding(true);
+  };
   const addTime = (time: string): void => {
     setMyTimes(selectedDay, [...times, time]);
     setIsAdding(false);
@@ -59,7 +65,7 @@ export const AvailabilityEditor = () => {
         busyDays={busyDays}
         busyLabel="has open times">
         <DayTimes day={selectedDay} hint="Times in your time zone.">
-          <View className="flex-row flex-wrap gap-2">
+          <View className="flex-row flex-wrap items-center gap-2">
             {times.map((time) => (
               <Chip
                 key={time}
@@ -73,12 +79,10 @@ export const AvailabilityEditor = () => {
                 }
               />
             ))}
-            <Chip
-              label="Add time"
-              icon={Plus}
-              variant="selected"
-              onPress={() => setIsAdding(true)}
-            />
+            <Button size="sm" onPress={openAdd}>
+              <ButtonIcon as={Plus} />
+              <ButtonText>Add time</ButtonText>
+            </Button>
           </View>
         </DayTimes>
       </Calendar>
@@ -94,17 +98,15 @@ export const AvailabilityEditor = () => {
         message={`For ${formatLongDay(selectedDay)}${repeats ? ', and the same day every week' : ' only'}.`}
         onClose={() => setIsAdding(false)}>
         <View className="flex-row flex-wrap gap-2">
-          {timeOptions
-            .filter((time) => !times.includes(time))
-            .map((time) => (
-              <Chip
-                key={time}
-                size="sm"
-                label={formatTime(time)}
-                ticksOnTap
-                onPress={() => addTime(time)}
-              />
-            ))}
+          {freeTimes.map((time) => (
+            <Chip
+              key={time}
+              size="sm"
+              label={formatTime(time)}
+              ticksOnTap
+              onPress={() => addTime(time)}
+            />
+          ))}
         </View>
         <Button variant="secondary" size="lg" onPress={() => setIsAdding(false)}>
           <ButtonText>Cancel</ButtonText>
