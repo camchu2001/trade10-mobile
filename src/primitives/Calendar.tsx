@@ -4,17 +4,13 @@ import { type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { formatLongDay, toDayKey, toStartOfDay } from '@/lib/dates';
 import { playSelectionHaptic } from '@/lib/haptics';
 import { Button, ButtonIcon } from '@/primitives/Button';
 import { Text } from '@/primitives/Text';
 
 const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const monthTitleFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
-const dayLabelFormat = new Intl.DateTimeFormat('en-US', {
-  weekday: 'long',
-  month: 'long',
-  day: 'numeric',
-});
 
 type DayTone = 'selected' | 'faded' | 'past' | 'normal';
 
@@ -25,11 +21,6 @@ const toneClass: Record<DayTone, { text: string; dot: string }> = {
   past: { text: 'text-muted-foreground', dot: 'bg-muted-foreground' },
   normal: { text: 'text-foreground', dot: 'bg-foreground' },
 };
-
-const toDayKey = (day: Date): string => `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`;
-
-const toStartOfDay = (day: Date): Date =>
-  new Date(day.getFullYear(), day.getMonth(), day.getDate());
 
 // Whole weeks, Sunday first, from the week of the 1st to the week of the last day.
 const buildWeeks = (month: Date): Date[][] => {
@@ -121,7 +112,7 @@ export const Calendar = ({
                   : day < today
                     ? 'past'
                     : 'normal';
-              const label = dayLabelFormat.format(day);
+              const label = formatLongDay(day);
               return (
                 <Pressable
                   key={toDayKey(day)}
