@@ -4,6 +4,7 @@ import Plus from 'lucide-react-native/icons/plus';
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 
+import { CreditPill } from '@/components/credits/CreditPill';
 import { KeyboardPreview } from '@/components/design-system/KeyboardPreview';
 import { StatesPreview } from '@/components/design-system/StatesPreview';
 import { cn } from '@/lib/cn';
@@ -12,7 +13,6 @@ import { Button, ButtonIcon, ButtonText } from '@/primitives/Button';
 import { Calendar } from '@/primitives/Calendar';
 import { Card } from '@/primitives/Card';
 import { Chip } from '@/primitives/Chip';
-import { CreditPill } from '@/primitives/CreditPill';
 import { Dialog } from '@/primitives/Dialog';
 import { Header, SheetHeader } from '@/primitives/Header';
 import { Icon } from '@/primitives/Icon';

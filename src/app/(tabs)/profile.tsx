@@ -5,6 +5,7 @@ import Plus from 'lucide-react-native/icons/plus';
 import Presentation from 'lucide-react-native/icons/presentation';
 import { useState } from 'react';
 
+import { CreditPill } from '@/components/credits/CreditPill';
 import { PersonHeader } from '@/components/people/PersonHeader';
 import { TagList } from '@/components/people/TagList';
 import { AvailabilityEditor } from '@/components/profile/AvailabilityEditor';
@@ -12,7 +13,6 @@ import { Rating } from '@/components/sessions/Rating';
 import { ME } from '@/data/teachers';
 import { formatLengths } from '@/lib/format';
 import { Button, ButtonIcon, ButtonText } from '@/primitives/Button';
-import { CreditPill } from '@/primitives/CreditPill';
 import { EmptyState } from '@/primitives/EmptyState';
 import { ListRow } from '@/primitives/ListRow';
 import { PageTitle } from '@/primitives/PageTitle';
