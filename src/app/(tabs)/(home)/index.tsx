@@ -2,6 +2,7 @@ import { type Href, router } from 'expo-router';
 import CalendarX from 'lucide-react-native/icons/calendar-x';
 import { View } from 'react-native';
 
+import { CreditPill } from '@/components/credits/CreditPill';
 import { BookingRow } from '@/components/sessions/BookingRow';
 import { Rating } from '@/components/sessions/Rating';
 import { topics } from '@/data/sessions';
@@ -11,7 +12,6 @@ import { formatLengths, getFirstName } from '@/lib/format';
 import { Avatar } from '@/primitives/Avatar';
 import { Button, ButtonText } from '@/primitives/Button';
 import { Chip } from '@/primitives/Chip';
-import { CreditPill } from '@/primitives/CreditPill';
 import { EmptyState } from '@/primitives/EmptyState';
 import { ListRow } from '@/primitives/ListRow';
 import { PageTitle } from '@/primitives/PageTitle';
