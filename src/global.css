@@ -26,8 +26,7 @@
   --card-3: 140 200 238; /* #8CC8EE sky */
 
   /* Feedback */
-  --destructive: 217 45 32; /* #D92D20, only the final confirm in a pop-up */
-  --destructive-foreground: 255 255 255; /* #FFFFFF */
+  --destructive: 217 45 32; /* #D92D20, red edge of risky buttons: Cancel, Block, Report, Withdraw */
   --destructive-text: 180 35 24; /* #B42318, red text: Cancel, Block, Report buttons and error messages */
   --success: 22 101 52; /* #166534, green text and edges: the Booked tag, + credits */
 

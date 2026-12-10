@@ -88,11 +88,11 @@ export const BlockReportDialogs = ({
       message: `If you block ${name}, they will no longer be able to contact you or book sessions with you. Any upcoming sessions between you will be canceled.`,
       buttons: (
         <>
-          <Button variant="destructive" size="lg" onPress={block}>
-            <ButtonText>Block {name}</ButtonText>
-          </Button>
-          <Button variant="secondary" size="lg" onPress={close}>
+          <Button size="lg" onPress={close}>
             <ButtonText>Cancel</ButtonText>
+          </Button>
+          <Button variant="destructive-outline" size="lg" onPress={block}>
+            <ButtonText>Block {name}</ButtonText>
           </Button>
         </>
       ),
@@ -125,11 +125,11 @@ export const BlockReportDialogs = ({
               Pick a reason first.
             </Text>
           ) : null}
-          <Button variant="destructive" size="lg" onPress={sendReport}>
-            <ButtonText>Report {name}</ButtonText>
-          </Button>
-          <Button variant="secondary" size="lg" onPress={close}>
+          <Button size="lg" onPress={close}>
             <ButtonText>Cancel</ButtonText>
+          </Button>
+          <Button variant="destructive-outline" size="lg" onPress={sendReport}>
+            <ButtonText>Report {name}</ButtonText>
           </Button>
         </>
       ),

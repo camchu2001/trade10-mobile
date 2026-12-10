@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import Clock from 'lucide-react-native/icons/clock';
 import { useState } from 'react';
 import { View } from 'react-native';
 
 import { GoneScreen } from '@/components/common/GoneScreen';
+import { CostSummary } from '@/components/credits/CostSummary';
 import { getTeacher } from '@/data/teachers';
 import type { BookingNotes, Length } from '@/data/types';
 import { formatDayChip, formatTime, toDayKey } from '@/lib/dates';
@@ -13,7 +13,6 @@ import { Button, ButtonText } from '@/primitives/Button';
 import { Card } from '@/primitives/Card';
 import { Chip } from '@/primitives/Chip';
 import { Header } from '@/primitives/Header';
-import { Icon } from '@/primitives/Icon';
 import { Input, TextArea } from '@/primitives/Input';
 import { Screen } from '@/primitives/Screen';
 import { Text } from '@/primitives/Text';
@@ -51,7 +50,9 @@ const BookSession = () => {
       (item, index) =>
         index < shownDayCount || (startsAt !== null && toKey(item) === toKey(startsAt)),
     );
-  const firstDay = dayStarts.length > 0 ? toKey(dayStarts[0]) : null;
+  // With no open times there's no time step, so the notes step moves up to 3.
+  const hasOpenTimes = dayStarts.length > 0;
+  const firstDay = hasOpenTimes ? toKey(dayStarts[0]) : null;
   const shownDay = pickedDay ?? (startsAt ? toKey(startsAt) : firstDay);
   const dayTimes = openTimes.filter((item) => toKey(item) === shownDay);
   const isTimeOpen = startsAt !== null && openTimes.includes(startsAt);
@@ -78,13 +79,13 @@ const BookSession = () => {
       header={<Header title="Book a session" />}
       footer={
         <View className="gap-2">
-          <View className="flex-row items-center justify-center gap-2">
-            {problem ? null : <Icon as={Clock} size="sm" className="text-muted-foreground" />}
-            <Text variant="body-small" className="shrink text-center text-muted-foreground">
-              {problem ??
-                `Uses ${length} min of your credit when you join (you have ${getBalance(bookings)})`}
+          {problem ? (
+            <Text variant="body-small" className="text-center text-destructive-text">
+              {problem}
             </Text>
-          </View>
+          ) : (
+            <CostSummary cost={length} balance={getBalance(bookings)} />
+          )}
           <Button size="lg" disabled={problem !== null} onPress={confirm}>
             <ButtonText>Confirm booking</ButtonText>
           </Button>
@@ -116,9 +117,9 @@ const BookSession = () => {
       </View>
 
       <Text variant="subhead" className="mt-3">
-        2. Pick a time
+        2. Pick a date
       </Text>
-      {dayStarts.length > 0 ? (
+      {hasOpenTimes ? (
         <>
           <View className="flex-row flex-wrap gap-2">
             {dayStarts.map((dayStart) => (
@@ -131,6 +132,9 @@ const BookSession = () => {
               />
             ))}
           </View>
+          <Text variant="subhead" className="mt-3">
+            3. Pick a time
+          </Text>
           <View className="flex-row flex-wrap gap-2">
             {dayTimes.map((item) => (
               <Chip
@@ -150,7 +154,7 @@ const BookSession = () => {
       )}
 
       <Text variant="subhead" className="mt-3">
-        3. Tell {firstName} what you need
+        {hasOpenTimes ? 4 : 3}. Tell {firstName} what you need
       </Text>
       <Input
         label="What skill are you practicing?"

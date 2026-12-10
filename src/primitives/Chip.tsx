@@ -16,6 +16,8 @@ const chipVariants = cva('flex-row items-center justify-center gap-1 border', {
       selected: 'border-primary bg-primary',
       muted: 'border-muted bg-muted',
       credits: 'border-credits bg-credits',
+      spent: 'border-spent bg-spent',
+      earned: 'border-earned bg-earned',
       success: 'border-success bg-surface',
     },
     size: { sm: 'h-7 px-3', md: 'h-9 px-4' },
@@ -33,6 +35,8 @@ const textColor: Record<ChipVariant, string> = {
   selected: 'text-primary-foreground',
   muted: 'text-foreground',
   credits: 'text-foreground',
+  spent: 'text-foreground',
+  earned: 'text-foreground',
   success: 'text-success',
 };
 

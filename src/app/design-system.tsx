@@ -63,15 +63,16 @@ const textVariants = [
   'body-small',
   'label',
 ] as const;
-const buttonVariants = [
-  'primary',
-  'secondary',
+const buttonVariants = ['primary', 'secondary', 'muted', 'ghost', 'destructive-outline'] as const;
+const chipVariants = [
+  'outline',
+  'selected',
   'muted',
-  'ghost',
-  'destructive',
-  'destructive-outline',
+  'credits',
+  'spent',
+  'earned',
+  'success',
 ] as const;
-const chipVariants = ['outline', 'selected', 'muted', 'credits', 'success'] as const;
 const sizes = ['sm', 'md'] as const;
 const skills = ['Python', 'Resume review'];
 const tabs = [
@@ -333,11 +334,11 @@ const DesignSystem = () => {
         title="Block Lucía"
         message="Lucía won't be able to contact you or book sessions with you. You can unblock Lucía at any time."
         onClose={closeDialog}>
-        <Button variant="destructive" size="lg" onPress={closeDialog}>
-          <ButtonText>Block Lucía</ButtonText>
-        </Button>
-        <Button variant="secondary" size="lg" onPress={closeDialog}>
+        <Button size="lg" onPress={closeDialog}>
           <ButtonText>Cancel</ButtonText>
+        </Button>
+        <Button variant="destructive-outline" size="lg" onPress={closeDialog}>
+          <ButtonText>Block Lucía</ButtonText>
         </Button>
       </Dialog>
     </Screen>

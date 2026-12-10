@@ -8,12 +8,12 @@ import { Screen } from '@/primitives/Screen';
 
 type GoneScreenProps = { title: string; message: string; isLeaving?: boolean };
 
-// A page whose session, booking or teacher no longer exists (cancelled or blocked).
+// A page whose session, booking or teacher no longer exists (canceled or blocked).
 // `isLeaving` shows a blank page instead, while the page closes after your own change.
 export const GoneScreen = ({ title, message, isLeaving = false }: GoneScreenProps) => (
   <Screen header={<Header title={title} />}>
     {isLeaving ? null : (
-      <EmptyState icon={CircleSlash} title={message} message="It may have been cancelled.">
+      <EmptyState icon={CircleSlash} title={message} message="It may have been canceled.">
         <Button onPress={() => router.dismissTo('/')}>
           <ButtonText>Back to Home</ButtonText>
         </Button>
