@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { TagList } from '@/components/people/TagList';
+import { TopicBanner } from '@/components/sessions/TopicBanner';
 import { getPersonName, ME } from '@/data/teachers';
 import type { CommunityRequest } from '@/data/types';
 import { formatTimeAgo } from '@/lib/dates';
@@ -12,13 +13,15 @@ import { Text } from '@/primitives/Text';
 
 type RequestCardProps = { request: CommunityRequest; children?: ReactNode };
 
-// A community request: who and when, title, what they need, tags, then any buttons.
+// A community request: a band in its skill's color, who and when, title, what they need,
+// tags, then any buttons.
 export const RequestCard = ({ request, children }: RequestCardProps) => {
   const author = request.authorId === ME ? 'You' : getShortName(getPersonName(request.authorId));
   return (
     <Card className="gap-3">
+      <TopicBanner size="sm" topic={request.topic} className="-mx-4 -mt-4" />
       <View className="flex-row items-center gap-2">
-        <Avatar size="sm" />
+        <Avatar size="sm" isYou={request.authorId === ME} />
         <View>
           <Text variant="body-small" weight="semibold">
             {author}
@@ -35,7 +38,7 @@ export const RequestCard = ({ request, children }: RequestCardProps) => {
           {request.need}
         </Text>
       </View>
-      <TagList tags={[request.topic, request.level, `${request.length} min`]} />
+      <TagList tags={[request.level, `${request.length} min`]} />
       {children}
     </Card>
   );

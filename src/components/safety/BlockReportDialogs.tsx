@@ -121,7 +121,7 @@ export const BlockReportDialogs = ({
             onChangeText={setDetails}
           />
           {isReasonMissing ? (
-            <Text variant="body-small" className="text-destructive">
+            <Text variant="body-small" className="text-destructive-text">
               Pick a reason first.
             </Text>
           ) : null}
@@ -142,7 +142,7 @@ export const BlockReportDialogs = ({
           <Button size="lg" onPress={close}>
             <ButtonText>Done</ButtonText>
           </Button>
-          <Button variant="secondary" size="lg" onPress={() => onStepChange('block')}>
+          <Button variant="destructive-outline" size="lg" onPress={() => onStepChange('block')}>
             <ButtonText>Block {name}</ButtonText>
           </Button>
         </>

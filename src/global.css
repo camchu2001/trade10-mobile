@@ -2,20 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Trade10 colors, named by job. Grey for now: the real palette replaces these values only.
+/* Trade10 colors (palette "Fresh", light mode), named by job. Every color has one job.
    Each value is "R G B" (0-255), so opacity classes like bg-foreground/10 also work. */
 :root {
-  --background: 255 255 255; /* #FFFFFF */
-  --foreground: 26 26 26; /* #1A1A1A */
-  --muted: 240 240 240; /* #F0F0F0 */
-  --muted-foreground: 107 107 107; /* #6B6B6B */
-  --subtle: 163 163 163; /* #A3A3A3 */
-  --border: 226 226 226; /* #E2E2E2 */
-  --primary: 38 38 38; /* #262626 */
+  /* Quiet colors: most of the screen */
+  --background: 243 238 230; /* #F3EEE6, the page */
+  --surface: 255 255 255; /* #FFFFFF, white cards, search, lists, tab bar */
+  --foreground: 24 23 28; /* #18171C, headings and body */
+  --muted-foreground: 107 106 115; /* #6B6A73, times, names, icons */
+  --border: 230 222 210; /* #E6DED2, thin card edge */
+  --muted: 230 222 210; /* #E6DED2, beige fills with no grey text on them: photo spots, round icons */
+  --subtle: 211 204 193; /* #D3CCC1, inactive: dots, the off switch, days you can't pick */
+
+  /* Colors with a job */
+  --primary: 24 23 28; /* #18171C, ink: only on things you tap (Book, Join, the tab you're on) */
   --primary-foreground: 255 255 255; /* #FFFFFF */
-  --card: 255 255 255; /* #FFFFFF */
+  --you: 244 162 140; /* #F4A28C salmon, your avatar and profile, never on a card */
+  --credits: 246 211 91; /* #F6D35B yellow, your minutes, never on a card */
+  --earned: 109 190 116; /* #6DBE74 sage, + minutes in your credit history */
+  --spent: 244 162 140; /* #F4A28C salmon, − minutes in your credit history */
+  --card-1: 109 190 116; /* #6DBE74 sage: skill colors (lib/topicColors): featured cards, tiles, bands */
+  --card-2: 185 166 242; /* #B9A6F2 lilac */
+  --card-3: 140 200 238; /* #8CC8EE sky */
+
+  /* Feedback */
+  --destructive: 217 45 32; /* #D92D20, only the final confirm in a pop-up */
+  --destructive-foreground: 255 255 255; /* #FFFFFF */
+  --destructive-text: 180 35 24; /* #B42318, red text: Cancel, Block, Report buttons and error messages */
+  --success: 22 101 52; /* #166534, green text and edges: the Booked tag, + credits */
+
   --overlay: 0 0 0; /* #000000, shown at 45% */
-  --call: 43 43 43; /* #2B2B2B */
-  --destructive: 38 38 38; /* #262626, red later */
-  --accent: 38 38 38; /* #262626, brand color later */
+  --call: 24 23 28; /* #18171C, video call background */
 }

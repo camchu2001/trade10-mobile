@@ -12,7 +12,7 @@ export const BaseInput = (props: BaseInputProps) => (
   <TextInput maxFontSizeMultiplier={maxTextScale} {...props} />
 );
 
-// Lets a text color class (e.g. placeholderClassName="text-subtle") set the hint text's color.
+// Lets a text color class (e.g. placeholderClassName="text-muted-foreground") set the hint text's color.
 cssInterop(BaseInput, {
   className: 'style',
   placeholderClassName: { target: false, nativeStyleToProp: { color: 'placeholderTextColor' } },
@@ -26,16 +26,16 @@ export const Input = ({ label, error, className, ...props }: InputProps) => (
     {label ? <Text variant="label">{label}</Text> : null}
     <BaseInput
       accessibilityLabel={label}
-      placeholderClassName="text-subtle"
+      placeholderClassName="text-muted-foreground"
       className={cn(
-        'h-11 rounded-sm border bg-background px-3 font-sans-regular text-body text-foreground',
+        'h-11 rounded-sm border bg-surface px-3 font-sans-regular text-body text-foreground',
         error ? 'border-destructive' : 'border-border',
         className,
       )}
       {...props}
     />
     {error ? (
-      <Text variant="body-small" className="text-destructive">
+      <Text variant="body-small" className="text-destructive-text">
         {error}
       </Text>
     ) : null}

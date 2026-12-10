@@ -44,7 +44,7 @@ export const formatTime = (value: string): string => {
 };
 
 // "Today", "Tomorrow", "Tue" for this week, else "Dec 12".
-const formatDay = (iso: string): string => {
+export const formatDay = (iso: string): string => {
   const date = new Date(iso);
   const days = getDaysFromToday(date);
   if (days === 0) return 'Today';
@@ -68,6 +68,12 @@ export const formatShortDate = (iso: string): string => shortDateFormat.format(n
 
 // "Tuesday, December 1".
 export const formatLongDay = (day: Date): string => longDayFormat.format(day);
+
+// Community feed headings: "Today", "Yesterday", then "Earlier".
+export const getDayGroup = (iso: string): string => {
+  const days = getDaysFromToday(new Date(iso));
+  return days === 0 ? 'Today' : days === -1 ? 'Yesterday' : 'Earlier';
+};
 
 // "Just now", "2h ago", "3d ago".
 export const formatTimeAgo = (iso: string): string => {

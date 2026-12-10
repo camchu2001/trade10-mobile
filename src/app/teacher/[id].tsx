@@ -111,17 +111,13 @@ const TeacherProfile = () => {
             />
           ))}
           <View className="flex-row gap-4">
-            <Button variant="ghost" className="px-0" onPress={() => setSafetyStep('block')}>
-              <ButtonIcon as={Ban} className="text-muted-foreground" />
-              <ButtonText weight="regular" className="text-muted-foreground">
-                Block user
-              </ButtonText>
+            <Button variant="destructive-outline" size="sm" onPress={() => setSafetyStep('block')}>
+              <ButtonIcon as={Ban} />
+              <ButtonText>Block user</ButtonText>
             </Button>
-            <Button variant="ghost" className="px-0" onPress={() => setSafetyStep('report')}>
-              <ButtonIcon as={Flag} className="text-muted-foreground" />
-              <ButtonText weight="regular" className="text-muted-foreground">
-                Report user
-              </ButtonText>
+            <Button variant="destructive-outline" size="sm" onPress={() => setSafetyStep('report')}>
+              <ButtonIcon as={Flag} />
+              <ButtonText>Report user</ButtonText>
             </Button>
           </View>
         </>

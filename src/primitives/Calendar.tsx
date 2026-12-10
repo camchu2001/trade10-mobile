@@ -44,6 +44,8 @@ type CalendarProps = {
   onlyBusyDays?: boolean;
   // Read out after a dotted day, e.g. "has sessions" or "has open times".
   busyLabel?: string;
+  // A busy day's dot color (e.g. its session's skill color). Without it, dots are ink.
+  getDotColor?: (day: Date) => string | undefined;
   // Shown under the grid, inside the box: a hint, or the picked day's times.
   children?: ReactNode;
   className?: string;
@@ -56,6 +58,7 @@ export const Calendar = ({
   busyDays = [],
   onlyBusyDays = false,
   busyLabel = 'busy',
+  getDotColor,
   children,
   className,
 }: CalendarProps) => {
@@ -68,7 +71,11 @@ export const Calendar = ({
     setMonth(new Date(month.getFullYear(), month.getMonth() + step, 1));
 
   return (
-    <View className={cn('gap-2 rounded-lg border border-border bg-card px-3 py-4', className)}>
+    <View
+      className={cn(
+        'gap-2 rounded-lg border border-border bg-surface px-3 py-4 shadow-soft',
+        className,
+      )}>
       <View className="flex-row items-center justify-between pl-1">
         <Text variant="subhead">{monthTitleFormat.format(month)}</Text>
         <View className="flex-row gap-3">
@@ -138,8 +145,9 @@ export const Calendar = ({
                     </Text>
                     <View
                       className={cn(
-                        'size-1 rounded-full',
-                        isBusy ? toneClass[tone].dot : 'bg-transparent',
+                        'size-1.5 rounded-full',
+                        isBusy ? (getDotColor?.(day) ?? toneClass[tone].dot) : 'bg-transparent',
+                        isBusy && getDotColor && tone === 'faded' && 'opacity-50',
                       )}
                     />
                   </View>

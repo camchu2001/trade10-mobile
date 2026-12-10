@@ -103,6 +103,18 @@ const createBookings = (): Booking[] => [
 
 const createRequests = (): CommunityRequest[] => [
   {
+    id: 'lucia-python',
+    authorId: 'lucia',
+    topic: 'Coding',
+    skill: 'Python',
+    title: 'Help me fix my first Python script',
+    need: 'My script that renames my photos stops halfway. Walk me through what is wrong.',
+    feedback: 'Show me how to find the bug myself next time',
+    level: 'Beginner',
+    length: 15,
+    postedAt: getDateHoursAgo(1),
+  },
+  {
     id: 'priya-sourdough',
     authorId: 'priya',
     topic: 'Baking',
@@ -125,6 +137,30 @@ const createRequests = (): CommunityRequest[] => [
     level: 'Intermediate',
     length: 15,
     postedAt: getDateHoursAgo(5),
+  },
+  {
+    id: 'sam-sheet-music',
+    authorId: 'sam',
+    topic: 'Music',
+    skill: 'Reading sheet music',
+    title: 'Help me read sheet music for one song',
+    need: 'I play by ear. I want to follow the notes for one simple song.',
+    feedback: 'Tell me which habits to practice every day',
+    level: 'Beginner',
+    length: 30,
+    postedAt: getDateFromToday(-1, '18:00'),
+  },
+  {
+    id: 'mei-spanish',
+    authorId: 'mei',
+    topic: 'Languages',
+    skill: 'Spanish',
+    title: 'Practice Spanish small talk with me',
+    need: 'I freeze when strangers talk to me. I want a short practice chat.',
+    feedback: 'Correct my mistakes after we talk, not during',
+    level: 'Intermediate',
+    length: 15,
+    postedAt: getDateFromToday(-3, '11:00'),
   },
 ];
 

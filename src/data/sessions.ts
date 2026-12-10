@@ -119,6 +119,7 @@ export const seedSessions: Session[] = [
     learn: ['Commit and push', 'Make and merge a branch', 'Undo a bad commit'],
     rating: 4.6,
     reviewCount: 9,
+    isFeatured: true,
   },
   {
     id: 'python-lists',

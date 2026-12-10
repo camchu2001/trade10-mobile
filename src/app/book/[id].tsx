@@ -90,7 +90,7 @@ const BookSession = () => {
           </Button>
         </View>
       }>
-      <Card variant="muted" className="flex-row items-center gap-3">
+      <Card className="flex-row items-center gap-3">
         <Avatar size="sm" />
         <View className="flex-1">
           <Text weight="semibold">{session.title}</Text>

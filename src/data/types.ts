@@ -2,6 +2,7 @@
 
 export type Length = 15 | 30 | 45;
 export type Level = 'Beginner' | 'Intermediate' | 'Advanced' | 'All levels';
+export type LevelFilter = Exclude<Level, 'All levels'>;
 export type Topic = 'Music' | 'Languages' | 'Coding' | 'Baking';
 
 // Times are "HH:mm" (24h); days are 0 = Sunday … 6 = Saturday.

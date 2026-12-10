@@ -9,19 +9,32 @@ import { Icon } from '@/primitives/Icon';
 import { Text } from '@/primitives/Text';
 import { minTapSize } from '@/theme/tokens';
 
-const chipVariants = cva('flex-row items-center justify-center gap-1 rounded-full border', {
+const chipVariants = cva('flex-row items-center justify-center gap-1 border', {
   variants: {
     variant: {
-      outline: 'border-border bg-background',
+      outline: 'border-border bg-surface',
       selected: 'border-primary bg-primary',
       muted: 'border-muted bg-muted',
+      credits: 'border-credits bg-credits',
+      success: 'border-success bg-surface',
     },
     size: { sm: 'h-7 px-3', md: 'h-9 px-4' },
+    // Square matches a compact button, so a status can take the button's place (Offer sent).
+    shape: { pill: 'rounded-full', square: 'rounded-md' },
   },
-  defaultVariants: { variant: 'outline', size: 'md' },
+  defaultVariants: { variant: 'outline', size: 'md', shape: 'pill' },
 });
 
+type ChipVariant = NonNullable<VariantProps<typeof chipVariants>['variant']>;
 type ChipSize = NonNullable<VariantProps<typeof chipVariants>['size']>;
+
+const textColor: Record<ChipVariant, string> = {
+  outline: 'text-foreground',
+  selected: 'text-primary-foreground',
+  muted: 'text-foreground',
+  credits: 'text-foreground',
+  success: 'text-success',
+};
 
 // Pads the touch area up to 44 tall without changing how the chip looks.
 const tapPadding: Record<ChipSize, number> = {
@@ -31,8 +44,12 @@ const tapPadding: Record<ChipSize, number> = {
 
 type ChipProps = VariantProps<typeof chipVariants> & {
   label: string;
+  // Read out instead of the label on tap chips, when the label alone is unclear (e.g. "45 min").
+  accessibilityLabel?: string;
   // Shown before the label, like the credit pill's clock.
   icon?: LucideIcon;
+  // A small color dot before the label, like a skill's color (bg-card-2).
+  dotClassName?: string;
   onPress?: () => void;
   onRemove?: () => void;
   // A light tick on tap. For chips that pick or remove something, not links like CreditPill.
@@ -44,31 +61,38 @@ type ChipProps = VariantProps<typeof chipVariants> & {
 // Without `onPress` or `onRemove` it's a plain tag, not a button.
 export const Chip = ({
   label,
+  accessibilityLabel,
   icon,
+  dotClassName,
   variant = 'outline',
   size = 'md',
+  shape,
   onPress,
   onRemove,
   ticksOnTap,
   className,
 }: ChipProps) => {
-  const textColor = variant === 'selected' ? 'text-primary-foreground' : 'text-foreground';
+  const color = textColor[variant ?? 'outline'];
   const content = (
     <>
-      {icon ? <Icon as={icon} size="sm" className={textColor} /> : null}
-      <Text variant={size === 'sm' ? 'label' : 'body-small'} className={textColor}>
+      {icon ? <Icon as={icon} size="sm" className={color} /> : null}
+      {dotClassName ? <View className={cn('mr-0.5 size-2.5 rounded-full', dotClassName)} /> : null}
+      <Text
+        variant={size === 'sm' ? 'label' : 'body-small'}
+        weight={variant === 'success' ? 'semibold' : undefined}
+        className={color}>
         {label}
       </Text>
-      {onRemove ? <Icon as={X} size="sm" className={textColor} /> : null}
+      {onRemove ? <Icon as={X} size="sm" className={color} /> : null}
     </>
   );
-  const classes = cn(chipVariants({ variant, size }), className);
+  const classes = cn(chipVariants({ variant, size, shape }), className);
 
   if (!onPress && !onRemove) return <View className={classes}>{content}</View>;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={onRemove ? `Remove ${label}` : label}
+      accessibilityLabel={onRemove ? `Remove ${label}` : (accessibilityLabel ?? label)}
       accessibilityState={{ selected: variant === 'selected' }}
       hitSlop={tapPadding[size ?? 'md']}
       onPress={() => {

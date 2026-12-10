@@ -8,14 +8,15 @@ import { PersonRow } from '@/components/people/PersonRow';
 import { TagList } from '@/components/people/TagList';
 import { JoinButton } from '@/components/sessions/JoinButton';
 import { Rating } from '@/components/sessions/Rating';
+import { TopicBanner } from '@/components/sessions/TopicBanner';
 import { getTeacher } from '@/data/teachers';
 import { formatDayAndTime, formatShortDate } from '@/lib/dates';
 import { getFirstName } from '@/lib/format';
 import { Button, ButtonText } from '@/primitives/Button';
 import { Card } from '@/primitives/Card';
+import { Chip } from '@/primitives/Chip';
 import { Dialog } from '@/primitives/Dialog';
 import { Header } from '@/primitives/Header';
-import { Icon } from '@/primitives/Icon';
 import { Screen } from '@/primitives/Screen';
 import { Text } from '@/primitives/Text';
 import { useDemoStore } from '@/store/demoStore';
@@ -63,10 +64,13 @@ const BookedSessionDetails = () => {
 
   return (
     <Screen header={<Header title="Session details" />}>
-      <Card variant="muted" className="flex-row items-center gap-2 py-3">
-        <Icon as={Check} size="sm" />
-        <Text weight="medium">{status}</Text>
-      </Card>
+      <TopicBanner topic={session.topic} />
+      <Chip
+        variant={isUpcoming ? 'success' : 'muted'}
+        icon={Check}
+        label={status}
+        className="self-start"
+      />
       <Text variant="title" className="mt-2">
         {session.title}
       </Text>
@@ -105,7 +109,7 @@ const BookedSessionDetails = () => {
             sessionTitle={session.title}
           />
           {booking.joinedAt ? null : (
-            <Button variant="secondary" size="lg" onPress={() => setIsCancelOpen(true)}>
+            <Button variant="destructive-outline" size="lg" onPress={() => setIsCancelOpen(true)}>
               <ButtonText>Cancel booking</ButtonText>
             </Button>
           )}
@@ -120,7 +124,7 @@ const BookedSessionDetails = () => {
         <Button size="lg" onPress={() => setIsCancelOpen(false)}>
           <ButtonText>Keep booking</ButtonText>
         </Button>
-        <Button variant="secondary" size="lg" onPress={cancel}>
+        <Button variant="destructive" size="lg" onPress={cancel}>
           <ButtonText>Cancel session</ButtonText>
         </Button>
       </Dialog>

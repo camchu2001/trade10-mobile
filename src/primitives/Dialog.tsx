@@ -28,7 +28,7 @@ export const Dialog = ({ visible, title, message, onClose, children }: DialogPro
     <KeyboardAvoidingView
       behavior="padding"
       className="flex-1 items-center justify-center bg-overlay px-5">
-      <View accessibilityViewIsModal className="w-full gap-2 rounded-lg bg-card p-5">
+      <View accessibilityViewIsModal className="w-full gap-2 rounded-lg bg-surface p-5">
         <Text variant="subhead">{title}</Text>
         <Text variant="body-small" className="text-muted-foreground">
           {message}

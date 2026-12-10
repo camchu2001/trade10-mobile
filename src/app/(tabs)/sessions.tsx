@@ -10,6 +10,7 @@ import { View } from 'react-native';
 import { BookingRow } from '@/components/sessions/BookingRow';
 import type { Booking } from '@/data/types';
 import { formatLongDay, toDayKey, toStartOfDay } from '@/lib/dates';
+import { getTopicColor } from '@/lib/topicColors';
 import { Button, ButtonText } from '@/primitives/Button';
 import { Calendar } from '@/primitives/Calendar';
 import { Chip } from '@/primitives/Chip';
@@ -36,6 +37,7 @@ const MySessions = () => {
   const tab = params.tab === 'past' ? 'past' : 'upcoming';
   const view: SessionsView = params.view === 'calendar' ? 'calendar' : 'list';
   const bookings = useDemoStore((state) => state.bookings);
+  const sessions = useDemoStore((state) => state.sessions);
   const [selectedDay, setSelectedDay] = useState(() => toStartOfDay(new Date()));
 
   const upcoming = bookings.filter((booking) => booking.status === 'upcoming').sort(byStartTime);
@@ -47,6 +49,15 @@ const MySessions = () => {
     .sort(byStartTime);
   const isTodaySelected = toDayKey(selectedDay) === toDayKey(new Date());
   const shownList = tab === 'upcoming' ? upcoming : past;
+
+  // A busy day's dot takes the skill color of that day's first session.
+  const getDotColor = (day: Date): string | undefined => {
+    const first = bookings
+      .filter((booking) => toDayKey(new Date(booking.startsAt)) === toDayKey(day))
+      .sort(byStartTime)[0];
+    const session = sessions.find((item) => item.id === first?.sessionId);
+    return session ? getTopicColor(session.topic) : undefined;
+  };
 
   return (
     <Screen>
@@ -102,6 +113,7 @@ const MySessions = () => {
             selectedDay={selectedDay}
             onSelect={setSelectedDay}
             busyDays={bookings.map((booking) => new Date(booking.startsAt))}
+            getDotColor={getDotColor}
             busyLabel="has a session">
             <Text variant="label" className="px-1 text-muted-foreground">
               Dots mark days with a session

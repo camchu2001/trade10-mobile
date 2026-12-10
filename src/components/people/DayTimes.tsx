@@ -11,7 +11,7 @@ export const DayTimes = ({ day, hint, children }: DayTimesProps) => (
   <View className="mt-2 gap-3 border-t border-border px-1 pt-4">
     <Text weight="semibold">{formatLongDay(day)}</Text>
     {children}
-    <Text variant="label" className="text-subtle">
+    <Text variant="label" className="text-muted-foreground">
       {hint}
     </Text>
   </View>

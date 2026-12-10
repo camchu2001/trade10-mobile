@@ -18,50 +18,51 @@ const tabs: Record<string, { label: string; icon: LucideIcon }> = {
   profile: { label: 'Profile', icon: User },
 };
 
-// The 4-tab bar from the Figma: the active tab's icon sits in a grey pill.
+// The floating white tab bar: the tab you're on is an ink pill with its name; the others show
+// only their icon (screen readers still hear the name).
 export const TabBar = ({ state, emitter, navigateToTab, insets }: BottomTabBarProps) => (
-  <View
-    className="flex-row border-t border-border bg-background pt-2"
-    style={{ paddingBottom: insets.bottom }}>
-    {state.routes.map((route, index) => {
-      const tab = tabs[route.name];
-      const isActive = state.index === index;
-      const openTab = (): void => {
-        const event = emitter.emit({
-          type: 'tabPress',
-          target: route.key,
-          canPreventDefault: true,
-        });
-        if (isActive || event.defaultPrevented) return;
-        playSelectionHaptic();
-        navigateToTab(route.key);
-      };
-      return (
-        <Pressable
-          key={route.key}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: isActive }}
-          onPress={openTab}
-          className="flex-1 items-center gap-1 pb-1">
-          <View
+  <View className="bg-background px-5 pt-2" style={{ paddingBottom: insets.bottom }}>
+    <View className="mb-2 flex-row items-center justify-between rounded-full border border-border bg-surface p-1.5 shadow-soft">
+      {state.routes.map((route, index) => {
+        const tab = tabs[route.name];
+        const isActive = state.index === index;
+        const openTab = (): void => {
+          const event = emitter.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
+          if (isActive || event.defaultPrevented) return;
+          playSelectionHaptic();
+          navigateToTab(route.key);
+        };
+        return (
+          <Pressable
+            key={route.key}
+            accessibilityRole="tab"
+            accessibilityLabel={tab.label}
+            accessibilityState={{ selected: isActive }}
+            onPress={openTab}
             className={cn(
-              'h-8 w-14 items-center justify-center rounded-full',
-              isActive && 'bg-muted',
+              'h-11 flex-row items-center justify-center gap-1.5 rounded-full',
+              isActive ? 'shrink bg-primary px-4' : 'w-14',
             )}>
             <Icon
               as={tab.icon}
-              size="lg"
-              className={isActive ? 'text-foreground' : 'text-muted-foreground'}
+              className={isActive ? 'text-primary-foreground' : 'text-muted-foreground'}
             />
-          </View>
-          <Text
-            variant="label"
-            weight={isActive ? 'semibold' : undefined}
-            className={isActive ? undefined : 'text-muted-foreground'}>
-            {tab.label}
-          </Text>
-        </Pressable>
-      );
-    })}
+            {isActive ? (
+              <Text
+                variant="body-small"
+                weight="semibold"
+                numberOfLines={1}
+                className="shrink text-primary-foreground">
+                {tab.label}
+              </Text>
+            ) : null}
+          </Pressable>
+        );
+      })}
+    </View>
   </View>
 );

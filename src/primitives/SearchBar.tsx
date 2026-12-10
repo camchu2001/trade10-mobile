@@ -9,14 +9,16 @@ import { Icon } from '@/primitives/Icon';
 import { BaseInput } from '@/primitives/Input';
 import { Text } from '@/primitives/Text';
 
-const boxClasses = 'h-11 flex-row items-center gap-2 rounded-sm border pl-3 pr-1';
+// The shadow stays on while typing: taking it off rebuilt the text box on phones, so it lost focus.
+const boxClasses =
+  'h-11 flex-row items-center gap-2 rounded-sm border bg-surface pl-3 pr-1 shadow-soft';
 
 type SearchBarProps = Omit<ComponentProps<typeof BaseInput>, 'value' | 'onChangeText'> & {
   value: string;
   onChangeText: (text: string) => void;
 };
 
-// Grey search box with a search icon. It's outlined while typing, and × clears the text.
+// White search box with a search icon. It's outlined in ink while typing, and × clears the text.
 export const SearchBar = ({
   value,
   onChangeText,
@@ -27,12 +29,7 @@ export const SearchBar = ({
 }: SearchBarProps) => {
   const [isFocused, setIsFocused] = useState(false);
   return (
-    <View
-      className={cn(
-        boxClasses,
-        isFocused ? 'border-foreground bg-background' : 'border-muted bg-muted',
-        className,
-      )}>
+    <View className={cn(boxClasses, isFocused ? 'border-foreground' : 'border-border', className)}>
       <Icon as={Search} className="text-muted-foreground" />
       <BaseInput
         value={value}
@@ -72,7 +69,7 @@ export const SearchButton = ({ placeholder, onPress }: SearchButtonProps) => (
     accessibilityRole="button"
     accessibilityLabel={placeholder}
     onPress={onPress}
-    className={cn(boxClasses, 'border-muted bg-muted active:opacity-80')}>
+    className={cn(boxClasses, 'border-border active:opacity-80')}>
     <Icon as={Search} className="text-muted-foreground" />
     <Text className="text-muted-foreground">{placeholder}</Text>
   </Pressable>

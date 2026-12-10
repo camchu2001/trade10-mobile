@@ -11,17 +11,22 @@ const buttonVariants = cva('flex-row items-center justify-center gap-2 active:op
   variants: {
     variant: {
       primary: 'bg-primary',
-      secondary: 'border border-primary bg-background',
+      secondary: 'border border-primary bg-surface',
       muted: 'bg-muted',
       ghost: 'bg-transparent',
       destructive: 'bg-destructive',
+      'destructive-outline': 'border border-destructive bg-surface',
     },
     size: {
       sm: 'h-8 rounded-full px-4',
+      // A card's own action, like Offer to help: a bit bigger than sm, with the cards' soft corners.
+      compact: 'h-9 rounded-md px-4',
       md: 'h-10 rounded-md px-4',
       lg: 'h-12 rounded-md px-5',
       icon: 'size-10 rounded-full',
       'icon-sm': 'size-8 rounded-full',
+      // Floats over the page (FloatingButton): round with just an icon, wider with a label.
+      floating: 'h-12 min-w-12 rounded-full px-3.5 shadow-float',
     },
   },
   defaultVariants: { variant: 'primary', size: 'md' },
@@ -35,17 +40,19 @@ const contentColor: Record<ButtonVariant, string> = {
   secondary: 'text-foreground',
   muted: 'text-foreground',
   ghost: 'text-foreground',
-  // White, like primary, until a destructive text color is decided.
-  destructive: 'text-primary-foreground',
+  destructive: 'text-destructive-foreground',
+  'destructive-outline': 'text-destructive-text',
 };
 
 // Pads small buttons' touch area up to 44×44 without changing how they look.
 const tapPadding: Record<ButtonSize, number> = {
   sm: (minTapSize - 32) / 2,
+  compact: (minTapSize - 36) / 2,
   md: (minTapSize - 40) / 2,
   lg: 0,
   icon: (minTapSize - 40) / 2,
   'icon-sm': (minTapSize - 32) / 2,
+  floating: 0,
 };
 
 const ButtonContext = createContext<{ variant: ButtonVariant; size: ButtonSize }>({
@@ -81,8 +88,9 @@ export const ButtonText = ({ className, ...props }: ComponentProps<typeof Text>)
   const { variant, size } = useContext(ButtonContext);
   return (
     <Text
-      variant={size === 'sm' ? 'body-small' : 'body'}
-      weight="semibold"
+      variant={size === 'sm' || size === 'compact' ? 'body-small' : 'body'}
+      // Bold so red words on white read clearly.
+      weight={variant === 'destructive-outline' ? 'bold' : 'semibold'}
       className={cn(contentColor[variant], className)}
       {...props}
     />
