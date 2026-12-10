@@ -1,14 +1,17 @@
 import { router } from 'expo-router';
+import type { ReactElement } from 'react';
 
 import { JoinButton } from '@/components/sessions/JoinButton';
+import { TopicTile } from '@/components/sessions/TopicTile';
 import { getTeacher } from '@/data/teachers';
 import type { Booking } from '@/data/types';
-import { formatDayAndTime, formatShortDate } from '@/lib/dates';
+import { formatDay, formatDayAndTime, formatShortDate, getDaysFromToday } from '@/lib/dates';
 import { getFirstName } from '@/lib/format';
 import { ListRow } from '@/primitives/ListRow';
+import { Text } from '@/primitives/Text';
 import { useDemoStore } from '@/store/demoStore';
 
-// "with Lucía · Today, 4:30 PM" while upcoming; "You taught Sam · Nov 20 · You rated 5" once done.
+// "Today, 4:30 PM · with Lucía" while upcoming; "Nov 20 · You taught Sam · You rated 5" once done.
 const getSubtitle = (booking: Booking, personName: string): string => {
   const isUpcoming = booking.status === 'upcoming';
   const who =
@@ -17,11 +20,14 @@ const getSubtitle = (booking: Booking, personName: string): string => {
       : `with ${personName}`;
   const when = isUpcoming ? formatDayAndTime(booking.startsAt) : formatShortDate(booking.startsAt);
   const rated = booking.rating ? ` · You rated ${booking.rating}` : '';
-  return `${who} · ${when}${rated}`;
+  return `${when} · ${who}${rated}`;
 };
 
-// One of your sessions (Home, My Sessions). Upcoming ones have a Join button; a tap opens details.
-export const BookingRow = ({ booking }: { booking: Booking }) => {
+type BookingRowProps = { booking: Booking };
+
+// One of your sessions (Home, My Sessions), with a tile in its skill's color. Today's sessions
+// have Join; later ones show their day. A tap opens details.
+export const BookingRow = ({ booking }: BookingRowProps) => {
   const session = useDemoStore((state) =>
     state.sessions.find((item) => item.id === booking.sessionId),
   );
@@ -29,18 +35,27 @@ export const BookingRow = ({ booking }: { booking: Booking }) => {
   const person = getTeacher(booking.personId);
   const personName = person ? getFirstName(person.name) : 'your partner';
   const isUpcoming = booking.status === 'upcoming';
+  const isToday = getDaysFromToday(new Date(booking.startsAt)) === 0;
+
+  const getAction = (): ReactElement | undefined => {
+    if (!isUpcoming) return undefined;
+    if (isToday) {
+      return <JoinButton bookingId={booking.id} size="sm" label="Join" sessionTitle={title} />;
+    }
+    return (
+      <Text variant="body-small" weight="medium" className="text-muted-foreground">
+        {formatDay(booking.startsAt)}
+      </Text>
+    );
+  };
 
   return (
     <ListRow
       title={title}
       subtitle={getSubtitle(booking, personName)}
-      leading={isUpcoming ? 'avatar' : 'none'}
+      leading={isUpcoming && session ? <TopicTile topic={session.topic} /> : 'none'}
       onPress={() => router.push({ pathname: '/booking/[id]', params: { id: booking.id } })}
-      action={
-        isUpcoming ? (
-          <JoinButton bookingId={booking.id} size="sm" label="Join" sessionTitle={title} />
-        ) : undefined
-      }
+      action={getAction()}
     />
   );
 };

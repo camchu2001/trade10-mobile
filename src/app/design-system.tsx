@@ -1,4 +1,5 @@
 import CalendarIcon from 'lucide-react-native/icons/calendar';
+import Check from 'lucide-react-native/icons/check';
 import List from 'lucide-react-native/icons/list';
 import Plus from 'lucide-react-native/icons/plus';
 import { type ReactNode, useState } from 'react';
@@ -14,6 +15,7 @@ import { Calendar } from '@/primitives/Calendar';
 import { Card } from '@/primitives/Card';
 import { Chip } from '@/primitives/Chip';
 import { Dialog } from '@/primitives/Dialog';
+import { FloatingButton } from '@/primitives/FloatingButton';
 import { Header, SheetHeader } from '@/primitives/Header';
 import { Icon } from '@/primitives/Icon';
 import { Input, TextArea } from '@/primitives/Input';
@@ -31,6 +33,7 @@ import { Text } from '@/primitives/Text';
 // Class names are written out in full so NativeWind can find them.
 const colors = [
   { name: 'background', className: 'bg-background' },
+  { name: 'surface', className: 'bg-surface' },
   { name: 'foreground', className: 'bg-foreground' },
   { name: 'muted', className: 'bg-muted' },
   { name: 'muted-foreground', className: 'bg-muted-foreground' },
@@ -38,11 +41,18 @@ const colors = [
   { name: 'border', className: 'bg-border' },
   { name: 'primary', className: 'bg-primary' },
   { name: 'primary-foreground', className: 'bg-primary-foreground' },
-  { name: 'card', className: 'bg-card' },
+  { name: 'you', className: 'bg-you' },
+  { name: 'credits', className: 'bg-credits' },
+  { name: 'earned', className: 'bg-earned' },
+  { name: 'spent', className: 'bg-spent' },
+  { name: 'card-1', className: 'bg-card-1' },
+  { name: 'card-2', className: 'bg-card-2' },
+  { name: 'card-3', className: 'bg-card-3' },
+  { name: 'destructive', className: 'bg-destructive' },
+  { name: 'destructive-text', className: 'bg-destructive-text' },
+  { name: 'success', className: 'bg-success' },
   { name: 'overlay', className: 'bg-overlay' },
   { name: 'call', className: 'bg-call' },
-  { name: 'destructive', className: 'bg-destructive' },
-  { name: 'accent', className: 'bg-accent' },
 ];
 const textVariants = [
   'display',
@@ -53,8 +63,15 @@ const textVariants = [
   'body-small',
   'label',
 ] as const;
-const buttonVariants = ['primary', 'secondary', 'muted', 'ghost', 'destructive'] as const;
-const chipVariants = ['outline', 'selected', 'muted'] as const;
+const buttonVariants = [
+  'primary',
+  'secondary',
+  'muted',
+  'ghost',
+  'destructive',
+  'destructive-outline',
+] as const;
+const chipVariants = ['outline', 'selected', 'muted', 'credits', 'success'] as const;
 const sizes = ['sm', 'md'] as const;
 const skills = ['Python', 'Resume review'];
 const tabs = [
@@ -96,6 +113,7 @@ const DesignSystem = () => {
   const [tab, setTab] = useState('about');
   const [view, setView] = useState('list');
   const [isPicked, setIsPicked] = useState(false);
+  const [isFloatingWide, setIsFloatingWide] = useState(true);
   const [tags, setTags] = useState(skills);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [day, setDay] = useState(() => getDayFromToday(0));
@@ -136,7 +154,7 @@ const DesignSystem = () => {
       <Section title="Buttons">
         {buttonVariants.map((variant) => (
           <Row key={variant}>
-            {(['sm', 'md', 'lg'] as const).map((size) => (
+            {(['sm', 'compact', 'md', 'lg'] as const).map((size) => (
               <Button key={size} variant={variant} size={size}>
                 <ButtonText>{`${variant} ${size}`}</ButtonText>
               </Button>
@@ -153,6 +171,12 @@ const DesignSystem = () => {
           <Button disabled>
             <ButtonText>Disabled</ButtonText>
           </Button>
+          <FloatingButton
+            icon={Plus}
+            label="New request"
+            isExpanded={isFloatingWide}
+            onPress={() => setIsFloatingWide(!isFloatingWide)}
+          />
         </Row>
       </Section>
 
@@ -181,6 +205,16 @@ const DesignSystem = () => {
             />
           ))}
           <Chip label="Reset" size="sm" variant="muted" onPress={() => setTags(skills)} />
+        </Row>
+        <Row>
+          <Button size="compact">
+            <ButtonText>Offer to help</ButtonText>
+          </Button>
+          <Chip variant="success" shape="square" icon={Check} label="Offer sent" />
+        </Row>
+        <Row>
+          <Chip label="Languages" dotClassName="bg-card-2" />
+          <Chip label="Coding" dotClassName="bg-card-3" variant="selected" />
         </Row>
         <Row>
           <CreditPill minutes={45} />
@@ -217,16 +251,14 @@ const DesignSystem = () => {
 
       <Section title="Cards">
         <Card>
-          <Text weight="semibold">Outline card</Text>
+          <Text weight="semibold">White card</Text>
           <Text variant="body-small" className="text-muted-foreground">
             Your notes, request cards
           </Text>
         </Card>
-        <Card variant="muted">
-          <Text variant="label" className="text-muted-foreground">
-            Muted card
-          </Text>
-          <Text variant="subhead">+75 min</Text>
+        <Card variant="credits">
+          <Text variant="label">Credits card</Text>
+          <Text variant="subhead">45 min</Text>
         </Card>
       </Section>
 
@@ -235,6 +267,7 @@ const DesignSystem = () => {
           {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((size) => (
             <Avatar key={size} size={size} />
           ))}
+          <Avatar size="lg" isYou />
         </Row>
         <Row>
           {(['sm', 'md', 'lg'] as const).map((size) => (

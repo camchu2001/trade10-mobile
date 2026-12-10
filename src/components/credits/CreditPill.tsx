@@ -5,12 +5,14 @@ import { Chip } from '@/primitives/Chip';
 
 type CreditPillProps = { minutes: number };
 
-// The "45 min credit" pill on Home and Profile. A tap opens Credits.
+// The yellow "45 min" pill on Home and Profile. A tap opens Credits.
 export const CreditPill = ({ minutes }: CreditPillProps) => (
   <Chip
     size="sm"
+    variant="credits"
     icon={Clock}
-    label={`${minutes} min credit`}
+    label={`${minutes} min`}
+    accessibilityLabel={`${minutes} min credit`}
     onPress={() => router.push('/credits')}
   />
 );

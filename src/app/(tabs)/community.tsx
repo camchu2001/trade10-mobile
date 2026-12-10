@@ -1,22 +1,43 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import Check from 'lucide-react-native/icons/check';
 import MessageCircle from 'lucide-react-native/icons/message-circle';
 import Plus from 'lucide-react-native/icons/plus';
-import { useState } from 'react';
-import { View } from 'react-native';
+import SearchX from 'lucide-react-native/icons/search-x';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
+import { type ReactElement, useState } from 'react';
+import { ScrollView, View } from 'react-native';
 
+import { FeedFilterSheet } from '@/components/community/FeedFilterSheet';
 import { RequestCard } from '@/components/community/RequestCard';
 import { topics } from '@/data/sessions';
 import { getPersonName, ME } from '@/data/teachers';
-import type { Topic } from '@/data/types';
+import type { CommunityRequest, Topic } from '@/data/types';
 import { getFirstName } from '@/lib/format';
-import { Button, ButtonIcon, ButtonText } from '@/primitives/Button';
+import {
+  countFilters,
+  formatRequestCount,
+  defaultFeedFilters,
+  type FeedFilters,
+  getFeed,
+  groupFeed,
+  sortLabels,
+} from '@/lib/requestFeed';
+import { getTopicColor } from '@/lib/topicColors';
+import { Button, ButtonText } from '@/primitives/Button';
 import { Chip } from '@/primitives/Chip';
 import { Dialog } from '@/primitives/Dialog';
 import { EmptyState } from '@/primitives/EmptyState';
+import { FloatingButton } from '@/primitives/FloatingButton';
 import { PageTitle } from '@/primitives/PageTitle';
 import { Screen } from '@/primitives/Screen';
+import { SearchBar } from '@/primitives/SearchBar';
+import { Text } from '@/primitives/Text';
 import { useDemoStore } from '@/store/demoStore';
 
+// How far you scroll before New request shrinks to just +.
+const scrollGap = 40;
+
+// A feed of learners' requests: search, skill chips, then requests grouped by day.
 // The picked topic lives in the link (?topic=Coding), so "Back to Community" after posting
 // opens All, where the new request is at the top.
 const Community = () => {
@@ -26,17 +47,40 @@ const Community = () => {
   const blockedIds = useDemoStore((state) => state.blockedIds);
   const offeredRequestIds = useDemoStore((state) => state.offeredRequestIds);
   const offerHelp = useDemoStore((state) => state.offerHelp);
+  const withdrawOffer = useDemoStore((state) => state.withdrawOffer);
+  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<FeedFilters>(defaultFeedFilters);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [isAtTop, setIsAtTop] = useState(true);
   const [offerName, setOfferName] = useState('');
   const [isOfferOpen, setIsOfferOpen] = useState(false);
+  // Kept after the pop-up closes, so its words don't go blank while it fades out.
+  const [requestToWithdraw, setRequestToWithdraw] = useState<CommunityRequest | null>(null);
+  const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
 
-  const shownRequests = requests.filter(
+  // A new request clears the search and filters, so it can't be hidden by them.
+  const [requestCount, setRequestCount] = useState(requests.length);
+  if (requests.length !== requestCount) {
+    setRequestCount(requests.length);
+    setQuery('');
+    setFilters(defaultFeedFilters);
+  }
+
+  const topicRequests = requests.filter(
     (request) => !blockedIds.includes(request.authorId) && (!topic || request.topic === topic),
   );
+  const feed = getFeed(topicRequests, filters, query);
+  const [firstGroup, ...laterGroups] = groupFeed(feed, filters.sort);
+  const filterCount = countFilters(filters);
 
   const pickTopic = (value: Topic | null): void => router.setParams({ topic: value ?? '' });
   // A new request starts on the picked topic.
   const openNewRequest = (): void =>
     router.push({ pathname: '/request/new', params: topic ? { topic } : {} });
+  const clearSearch = (): void => {
+    setQuery('');
+    setFilters(defaultFeedFilters);
+  };
 
   // "Offer to help" has no screen in the wireframes: it shows "Offer sent" and marks the card.
   const sendOffer = (requestId: string, authorId: string): void => {
@@ -44,16 +88,57 @@ const Community = () => {
     setOfferName(getFirstName(getPersonName(authorId)));
     setIsOfferOpen(true);
   };
+  // A tap on "Offer sent" asks before taking the offer back.
+  const askWithdraw = (request: CommunityRequest): void => {
+    setRequestToWithdraw(request);
+    setIsWithdrawOpen(true);
+  };
+  const withdraw = (): void => {
+    if (requestToWithdraw) withdrawOffer(requestToWithdraw.id);
+    setIsWithdrawOpen(false);
+  };
+
+  const renderCard = (request: CommunityRequest): ReactElement => (
+    <RequestCard key={request.id} request={request}>
+      {request.authorId === ME ? null : offeredRequestIds.includes(request.id) ? (
+        <Chip
+          variant="success"
+          shape="square"
+          icon={Check}
+          label="Offer sent"
+          accessibilityLabel="Offer sent. Withdraw offer"
+          onPress={() => askWithdraw(request)}
+          className="self-start"
+        />
+      ) : (
+        <Button
+          size="compact"
+          className="self-start"
+          onPress={() => sendOffer(request.id, request.authorId)}>
+          <ButtonText>Offer to help</ButtonText>
+        </Button>
+      )}
+    </RequestCard>
+  );
 
   return (
-    <Screen>
-      <PageTitle title="Community">
-        <Button size="sm" onPress={openNewRequest}>
-          <ButtonIcon as={Plus} />
-          <ButtonText>New request</ButtonText>
-        </Button>
-      </PageTitle>
-      <View className="flex-row flex-wrap gap-2">
+    <Screen
+      onScroll={(offsetY) => setIsAtTop(offsetY < scrollGap)}
+      floating={
+        <FloatingButton
+          icon={Plus}
+          label="New request"
+          isExpanded={isAtTop}
+          onPress={openNewRequest}
+        />
+      }>
+      <PageTitle title="Community" />
+      <SearchBar value={query} onChangeText={setQuery} placeholder="Search requests" />
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        className="-mx-5 grow-0"
+        contentContainerClassName="gap-2 px-5">
         <Chip
           label="All"
           variant={topic === null ? 'selected' : 'outline'}
@@ -64,29 +149,58 @@ const Community = () => {
           <Chip
             key={item}
             label={item}
+            dotClassName={getTopicColor(item)}
             variant={topic === item ? 'selected' : 'outline'}
             ticksOnTap={topic !== item}
             onPress={() => pickTopic(item)}
           />
         ))}
-      </View>
+      </ScrollView>
 
-      {shownRequests.map((request) => {
-        const isOffered = offeredRequestIds.includes(request.id);
-        return (
-          <RequestCard key={request.id} request={request}>
-            {request.authorId === ME ? null : (
-              <Button
-                variant="secondary"
-                disabled={isOffered}
-                onPress={() => sendOffer(request.id, request.authorId)}>
-                <ButtonText>{isOffered ? 'Offer sent' : 'Offer to help'}</ButtonText>
+      {topicRequests.length > 0 ? (
+        <>
+          <View className="mt-1 flex-row items-center justify-between">
+            <Text variant="body-small" weight="semibold" className="text-muted-foreground">
+              {firstGroup?.title ?? formatRequestCount(0)}
+            </Text>
+            <View>
+              <Chip
+                shape="square"
+                icon={SlidersHorizontal}
+                label={sortLabels[filters.sort]}
+                accessibilityLabel={`Sort and filter, ${sortLabels[filters.sort]}${filterCount > 0 ? `, ${filterCount} on` : ''}`}
+                onPress={() => setIsFilterOpen(true)}
+              />
+              {filterCount > 0 ? (
+                <View className="pointer-events-none absolute -right-1.5 -top-1.5 size-4 items-center justify-center rounded-full bg-primary">
+                  <Text variant="label" className="text-primary-foreground">
+                    {filterCount}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          </View>
+          {firstGroup?.requests.map(renderCard)}
+          {laterGroups.map((group) => (
+            <View key={group.title} className="gap-3">
+              <Text variant="body-small" weight="semibold" className="mt-2 text-muted-foreground">
+                {group.title}
+              </Text>
+              {group.requests.map(renderCard)}
+            </View>
+          ))}
+          {feed.length === 0 ? (
+            <EmptyState
+              icon={SearchX}
+              title="No requests match"
+              message="Try other words or filters.">
+              <Button variant="secondary" onPress={clearSearch}>
+                <ButtonText>Clear search and filters</ButtonText>
               </Button>
-            )}
-          </RequestCard>
-        );
-      })}
-      {shownRequests.length === 0 ? (
+            </EmptyState>
+          ) : null}
+        </>
+      ) : (
         <EmptyState
           icon={MessageCircle}
           title={topic ? `No ${topic} requests yet` : 'No requests yet'}
@@ -95,8 +209,15 @@ const Community = () => {
             <ButtonText>New request</ButtonText>
           </Button>
         </EmptyState>
-      ) : null}
+      )}
 
+      <FeedFilterSheet
+        visible={isFilterOpen}
+        filters={filters}
+        onChange={setFilters}
+        resultCount={feed.length}
+        onClose={() => setIsFilterOpen(false)}
+      />
       <Dialog
         visible={isOfferOpen}
         title="Offer sent"
@@ -104,6 +225,18 @@ const Community = () => {
         onClose={() => setIsOfferOpen(false)}>
         <Button size="lg" onPress={() => setIsOfferOpen(false)}>
           <ButtonText>Done</ButtonText>
+        </Button>
+      </Dialog>
+      <Dialog
+        visible={isWithdrawOpen}
+        title="Withdraw your offer?"
+        message={`${requestToWithdraw ? getFirstName(getPersonName(requestToWithdraw.authorId)) : ''} won't see your offer anymore. You can offer again later.`}
+        onClose={() => setIsWithdrawOpen(false)}>
+        <Button size="lg" onPress={() => setIsWithdrawOpen(false)}>
+          <ButtonText>Keep offer</ButtonText>
+        </Button>
+        <Button variant="destructive" size="lg" onPress={withdraw}>
+          <ButtonText>Withdraw offer</ButtonText>
         </Button>
       </Dialog>
     </Screen>

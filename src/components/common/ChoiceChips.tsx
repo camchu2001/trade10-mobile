@@ -39,7 +39,7 @@ export const ChoiceChips = <T extends string | number>({
       ))}
     </View>
     {error ? (
-      <Text variant="body-small" className="text-destructive">
+      <Text variant="body-small" className="text-destructive-text">
         {error}
       </Text>
     ) : null}

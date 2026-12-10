@@ -25,6 +25,7 @@ type DemoStore = SeedData & {
   rateSession: (id: string, rating: number, review: string) => void;
   postRequest: (request: NewRequest) => string;
   offerHelp: (requestId: string) => void;
+  withdrawOffer: (requestId: string) => void;
   blockTeacher: (teacherId: string) => void;
   updateProfile: (changes: Partial<Profile>) => void;
   createOffer: (offer: NewOffer) => string;
@@ -101,6 +102,11 @@ export const useDemoStore = create<DemoStore>()((set, get) => ({
 
   offerHelp: (requestId) =>
     set(({ offeredRequestIds }) => ({ offeredRequestIds: [...offeredRequestIds, requestId] })),
+
+  withdrawOffer: (requestId) =>
+    set(({ offeredRequestIds }) => ({
+      offeredRequestIds: offeredRequestIds.filter((id) => id !== requestId),
+    })),
 
   // Hides the teacher everywhere and cancels the bookings with them you haven't joined.
   blockTeacher: (teacherId) =>

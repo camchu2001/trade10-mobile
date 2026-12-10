@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { getPersonName } from '@/data/teachers';
 import { formatShortDate } from '@/lib/dates';
+import { cn } from '@/lib/cn';
 import { getFirstName } from '@/lib/format';
 import { Card } from '@/primitives/Card';
 import { EmptyState } from '@/primitives/EmptyState';
@@ -15,7 +16,7 @@ import { Text } from '@/primitives/Text';
 import { useDemoStore } from '@/store/demoStore';
 import { getCreditTotals } from '@/store/selectors';
 
-// Your balance and its history: every call you joined (taught = +, learned = −).
+// Your balance and its history: every call you joined (taught = + in sage, learned = − in salmon).
 const Credits = () => {
   const bookings = useDemoStore((state) => state.bookings);
   const sessions = useDemoStore((state) => state.sessions);
@@ -26,20 +27,18 @@ const Credits = () => {
 
   return (
     <Screen header={<Header title="Credits" />}>
-      <View>
+      <Card variant="credits" className="gap-0">
         <Text variant="display">{earned - spent} min</Text>
-        <Text variant="body-small" className="text-muted-foreground">
-          Available to spend
-        </Text>
-      </View>
+        <Text variant="body-small">Available to spend</Text>
+      </Card>
       <View className="flex-row gap-3">
-        <Card variant="muted" className="flex-1 gap-0.5">
+        <Card className="flex-1 gap-0.5">
           <Text variant="label" className="text-muted-foreground">
             Earned
           </Text>
           <Text variant="subhead">+{earned} min</Text>
         </Card>
-        <Card variant="muted" className="flex-1 gap-0.5">
+        <Card className="flex-1 gap-0.5">
           <Text variant="label" className="text-muted-foreground">
             Spent
           </Text>
@@ -63,7 +62,11 @@ const Credits = () => {
             key={booking.id}
             accessible
             className="flex-row items-center gap-3 border-b border-border pb-3">
-            <View className="size-8 items-center justify-center rounded-full bg-muted">
+            <View
+              className={cn(
+                'size-8 items-center justify-center rounded-full',
+                isTaught ? 'bg-earned' : 'bg-spent',
+              )}>
               <Icon as={isTaught ? Plus : Minus} size="sm" />
             </View>
             <View className="flex-1">
@@ -74,7 +77,7 @@ const Credits = () => {
                 {isTaught ? 'to' : 'with'} {person} · {formatShortDate(booking.startsAt)}
               </Text>
             </View>
-            <Text weight="semibold">
+            <Text weight="semibold" className={isTaught ? 'text-success' : undefined}>
               {isTaught ? '+' : '−'}
               {booking.length} min
             </Text>

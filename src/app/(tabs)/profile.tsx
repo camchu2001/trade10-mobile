@@ -49,7 +49,7 @@ const Profile = () => {
           <ButtonIcon as={Pencil} />
         </Button>
       </PageTitle>
-      <PersonHeader name={profile.name} headline={profile.headline}>
+      <PersonHeader name={profile.name} headline={profile.headline} isYou>
         <CreditPill minutes={balance} />
       </PersonHeader>
       <SegmentedControl options={profileTabs} value={tab} onChange={setTab} />
@@ -111,7 +111,7 @@ const Profile = () => {
 
       <Text
         variant="label"
-        className="mt-2 py-4 text-center text-subtle"
+        className="mt-2 py-4 text-center text-muted-foreground"
         onLongPress={() => router.push('/design-system')}>
         Version {Constants.expoConfig?.version}
       </Text>

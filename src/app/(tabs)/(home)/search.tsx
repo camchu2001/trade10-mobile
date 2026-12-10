@@ -5,7 +5,7 @@ import { View } from 'react-native';
 
 import { Rating } from '@/components/sessions/Rating';
 import { getPersonName, getTeacher, teachers } from '@/data/teachers';
-import type { Level, Session, Teacher } from '@/data/types';
+import type { LevelFilter, Session, Teacher } from '@/data/types';
 import { formatDayAndTime, toDayKey } from '@/lib/dates';
 import { Button, ButtonText } from '@/primitives/Button';
 import { Chip } from '@/primitives/Chip';
@@ -20,7 +20,6 @@ import { useDemoStore } from '@/store/demoStore';
 import { getBookableSessions, getOpenTimes } from '@/store/selectors';
 
 type SearchTab = 'sessions' | 'teachers';
-type LevelFilter = Exclude<Level, 'All levels'>;
 
 const levels: LevelFilter[] = ['Beginner', 'Intermediate', 'Advanced'];
 

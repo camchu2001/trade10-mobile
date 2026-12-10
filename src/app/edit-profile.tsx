@@ -36,7 +36,7 @@ const EditProfile = () => {
   return (
     <Screen header={<SheetHeader title="Edit profile" onSave={save} />}>
       <View className="items-center py-2">
-        <Avatar size="xl" />
+        <Avatar size="xl" isYou />
       </View>
       <Input
         label="Name"

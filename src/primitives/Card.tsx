@@ -6,14 +6,14 @@ import { cn } from '@/lib/cn';
 
 const cardVariants = cva('gap-2 rounded-md p-4', {
   variants: {
-    variant: { outline: 'border border-border bg-card', muted: 'bg-muted' },
+    variant: { surface: 'border border-border bg-surface shadow-soft', credits: 'bg-credits' },
   },
-  defaultVariants: { variant: 'outline' },
+  defaultVariants: { variant: 'surface' },
 });
 
 type CardProps = ComponentProps<typeof View> & VariantProps<typeof cardVariants>;
 
-// A box that groups content: outlined (notes, request cards) or grey (credit stats).
+// A box that groups content: white (notes, request cards) or yellow (your credit balance).
 export const Card = ({ variant, className, ...props }: CardProps) => (
   <View className={cn(cardVariants({ variant }), className)} {...props} />
 );

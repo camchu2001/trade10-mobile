@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import Check from 'lucide-react-native/icons/check';
-import ImageIcon from 'lucide-react-native/icons/image';
 import { View } from 'react-native';
 
 import { GoneScreen } from '@/components/common/GoneScreen';
 import { PersonRow } from '@/components/people/PersonRow';
 import { TagList } from '@/components/people/TagList';
 import { Rating } from '@/components/sessions/Rating';
+import { TopicBanner } from '@/components/sessions/TopicBanner';
 import { getPersonName, getTeacher, ME } from '@/data/teachers';
 import { formatDayAndTime } from '@/lib/dates';
 import { formatLengths } from '@/lib/format';
@@ -57,14 +57,13 @@ const SessionDetails = () => {
           </Button>
         </View>
       }>
-      <View className="h-40 items-center justify-center rounded-md bg-muted">
-        <Icon as={ImageIcon} size="lg" className="text-subtle" />
-      </View>
+      <TopicBanner topic={session.topic} />
       <Text variant="title" className="mt-2">
         {session.title}
       </Text>
       <PersonRow
         name={isMine ? `${profile.name} (you)` : getPersonName(session.teacherId)}
+        isYou={isMine}
         onPress={openTeacher}>
         <Rating rating={session.rating} reviewCount={session.reviewCount} />
       </PersonRow>
