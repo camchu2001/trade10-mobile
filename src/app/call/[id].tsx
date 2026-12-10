@@ -1,3 +1,4 @@
+import { useCameraPermissions } from 'expo-camera';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import type { LucideIcon } from 'lucide-react-native';
@@ -16,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GoneScreen } from '@/components/common/GoneScreen';
 import { BlockReportDialogs, type SafetyStep } from '@/components/safety/BlockReportDialogs';
+import { SelfView } from '@/components/sessions/SelfView';
 import { getTeacher } from '@/data/teachers';
 import { cn } from '@/lib/cn';
 import { getFirstName } from '@/lib/format';
@@ -68,13 +70,15 @@ const formatTimeLeft = (joinedAt: string, minutes: number, now: number): string 
   return `${pad(Math.floor(secondsLeft / 60))}:${pad(secondsLeft % 60)} left`;
 };
 
+// Mic and camera start the way "Get ready" left them (?mic=off&camera=off).
 const VideoCall = () => {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const booking = useDemoStore((state) => state.bookings.find((item) => item.id === id));
+  const params = useLocalSearchParams<{ id: string; mic?: string; camera?: string }>();
+  const booking = useDemoStore((state) => state.bookings.find((item) => item.id === params.id));
   const endCall = useDemoStore((state) => state.endCall);
+  const [cameraPermission] = useCameraPermissions();
   const [now, setNow] = useState(() => Date.now());
-  const [isMuted, setIsMuted] = useState(false);
-  const [isCameraOff, setIsCameraOff] = useState(false);
+  const [isMuted, setIsMuted] = useState(params.mic === 'off');
+  const [isCameraOff, setIsCameraOff] = useState(params.camera === 'off');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [safetyStep, setSafetyStep] = useState<SafetyStep | null>(null);
   const person = booking ? getTeacher(booking.personId) : undefined;
@@ -153,7 +157,9 @@ const VideoCall = () => {
               {firstName} · {booking.role === 'learner' ? 'Teacher' : 'Learner'}
             </Text>
           </View>
-          <View className="h-40 w-28 justify-end rounded-md border-2 border-primary-foreground/80 bg-primary-foreground/20 p-2">
+          <SelfView
+            isOn={!isCameraOff && cameraPermission?.granted === true}
+            className="h-40 w-28 justify-end rounded-md border-2 border-primary-foreground/80 bg-primary-foreground/20 p-2">
             {isCameraOff ? (
               <Icon
                 as={VideoOff}
@@ -164,7 +170,7 @@ const VideoCall = () => {
             <Text variant="label" className="text-primary-foreground">
               You
             </Text>
-          </View>
+          </SelfView>
         </View>
       </View>
 
@@ -189,6 +195,7 @@ const VideoCall = () => {
         step={safetyStep}
         onStepChange={setSafetyStep}
         onBlockDone={leaveAfterBlock}
+        isInCall
       />
     </View>
   );

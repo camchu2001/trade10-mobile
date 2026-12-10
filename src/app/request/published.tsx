@@ -22,7 +22,13 @@ const RequestPublished = () => {
         message="Teachers with this skill can now see it and offer to help."
       />
       <RequestCard request={request} />
-      <Button size="lg" className="mt-3" onPress={() => router.dismissTo('/community')}>
+      <Button
+        size="lg"
+        className="mt-3"
+        onPress={() => router.dismissTo({ pathname: '/community', params: { show: 'mine' } })}>
+        <ButtonText>See your requests</ButtonText>
+      </Button>
+      <Button variant="secondary" size="lg" onPress={() => router.dismissTo('/community')}>
         <ButtonText>Back to Community</ButtonText>
       </Button>
     </Screen>

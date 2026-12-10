@@ -29,6 +29,8 @@ type BlockReportDialogsProps = {
   onStepChange: (step: SafetyStep | null) => void;
   // Runs after "Done" on "… has been blocked", e.g. to leave the page.
   onBlockDone: () => void;
+  // In a call, the pop-ups also say what happens to the call.
+  isInCall?: boolean;
 };
 
 // The block and report pop-ups (Teacher profile, video call). Blocking hides the person's
@@ -38,6 +40,7 @@ export const BlockReportDialogs = ({
   step,
   onStepChange,
   onBlockDone,
+  isInCall = false,
 }: BlockReportDialogsProps) => {
   const blockTeacher = useDemoStore((state) => state.blockTeacher);
   const [reason, setReason] = useState<ReportReason>();
@@ -82,10 +85,13 @@ export const BlockReportDialogs = ({
     }
   }
 
+  const afterReport = isInCall
+    ? `You're still in the call: end it any time, or block ${name} to leave now.`
+    : `To stop future contact with ${name}, you can also block them.`;
   const content: Record<SafetyStep, { title: string; message: string; buttons: ReactNode }> = {
     block: {
       title: `Block ${name}`,
-      message: `If you block ${name}, they will no longer be able to contact you or book sessions with you. Any upcoming sessions between you will be canceled.`,
+      message: `If you block ${name}, they will no longer be able to contact you or book sessions with you. Any upcoming sessions between you will be canceled.${isInCall ? ' This call will end too.' : ''}`,
       buttons: (
         <>
           <Button size="lg" onPress={close}>
@@ -136,11 +142,11 @@ export const BlockReportDialogs = ({
     },
     reported: {
       title: 'Report submitted',
-      message: `Thank you for helping keep Trade10 safe. Our team will review your report. To stop future contact with ${name}, you can also block them.`,
+      message: `Thank you for helping keep Trade10 safe. Our team will review your report. ${afterReport}`,
       buttons: (
         <>
           <Button size="lg" onPress={close}>
-            <ButtonText>Done</ButtonText>
+            <ButtonText>{isInCall ? 'Back to call' : 'Done'}</ButtonText>
           </Button>
           <Button variant="destructive-outline" size="lg" onPress={() => onStepChange('block')}>
             <ButtonText>Block {name}</ButtonText>

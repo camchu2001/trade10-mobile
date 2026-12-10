@@ -19,6 +19,7 @@ import { Dialog } from '@/primitives/Dialog';
 import { Header } from '@/primitives/Header';
 import { Screen } from '@/primitives/Screen';
 import { Text } from '@/primitives/Text';
+import { showToast } from '@/primitives/Toast';
 import { useDemoStore } from '@/store/demoStore';
 
 // Booked session details: your notes, Join and Cancel. A past session shows read-only.
@@ -59,6 +60,7 @@ const BookedSessionDetails = () => {
     setIsLeaving(true);
     setIsCancelOpen(false);
     cancelBooking(booking.id);
+    showToast(`Booking canceled: ${session.title}`);
     router.back();
   };
 
@@ -119,7 +121,7 @@ const BookedSessionDetails = () => {
       <Dialog
         visible={isCancelOpen}
         title="Cancel this booking?"
-        message={`${session.title} with ${firstName} · ${when}. ${firstName} will be told that you canceled.`}
+        message={`${session.title} with ${firstName} · ${when}. ${firstName} will be told that you canceled. Your credit doesn't change: minutes only come off when you join a call.`}
         onClose={() => setIsCancelOpen(false)}>
         <Button size="lg" onPress={() => setIsCancelOpen(false)}>
           <ButtonText>Keep booking</ButtonText>

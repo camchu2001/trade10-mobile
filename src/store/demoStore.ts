@@ -24,6 +24,8 @@ type DemoStore = SeedData & {
   endCall: (id: string) => void;
   rateSession: (id: string, rating: number, review: string) => void;
   postRequest: (request: NewRequest) => string;
+  updateRequest: (id: string, changes: NewRequest) => void;
+  closeRequest: (id: string) => void;
   offerHelp: (requestId: string) => void;
   withdrawOffer: (requestId: string) => void;
   blockTeacher: (teacherId: string) => void;
@@ -99,6 +101,16 @@ export const useDemoStore = create<DemoStore>()((set, get) => ({
     set(({ requests }) => ({ requests: [added, ...requests] }));
     return id;
   },
+
+  // Changes your request; it keeps its place and time.
+  updateRequest: (id, changes) =>
+    set(({ requests }) => ({
+      requests: requests.map((item) => (item.id === id ? { ...item, ...changes } : item)),
+    })),
+
+  // Takes your request off Community.
+  closeRequest: (id) =>
+    set(({ requests }) => ({ requests: requests.filter((item) => item.id !== id) })),
 
   offerHelp: (requestId) =>
     set(({ offeredRequestIds }) => ({ offeredRequestIds: [...offeredRequestIds, requestId] })),

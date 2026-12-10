@@ -3,6 +3,7 @@ import Check from 'lucide-react-native/icons/check';
 import { View } from 'react-native';
 
 import { GoneScreen } from '@/components/common/GoneScreen';
+import { SectionTitle } from '@/components/common/SectionTitle';
 import { PersonRow } from '@/components/people/PersonRow';
 import { TagList } from '@/components/people/TagList';
 import { Rating } from '@/components/sessions/Rating';
@@ -88,24 +89,32 @@ const SessionDetails = () => {
         </>
       ) : null}
 
-      {isMine ? null : (
+      {isMine ? null : openTimes.length > 0 ? (
+        <>
+          <SectionTitle
+            title="Next open times"
+            linkLabel="See all times"
+            href={{
+              pathname: '/teacher/[id]',
+              params: { id: session.teacherId, tab: 'availability', session: session.id },
+            }}
+          />
+          <View className="flex-row flex-wrap gap-2">
+            {openTimes.map((time) => (
+              <Chip
+                key={time}
+                label={formatDayAndTime(time).replace(',', '')}
+                onPress={() => book(time)}
+              />
+            ))}
+          </View>
+        </>
+      ) : (
         <>
           <Text variant="subhead" className="mt-3">
-            Available sessions
+            Next open times
           </Text>
-          {openTimes.length > 0 ? (
-            <View className="flex-row flex-wrap gap-2">
-              {openTimes.map((time) => (
-                <Chip
-                  key={time}
-                  label={formatDayAndTime(time).replace(',', '')}
-                  onPress={() => book(time)}
-                />
-              ))}
-            </View>
-          ) : (
-            <Text className="text-muted-foreground">No open times this month or next.</Text>
-          )}
+          <Text className="text-muted-foreground">No open times this month or next.</Text>
         </>
       )}
     </Screen>

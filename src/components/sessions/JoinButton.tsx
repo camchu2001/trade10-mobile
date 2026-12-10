@@ -13,22 +13,22 @@ type JoinButtonProps = {
   sessionTitle: string;
 };
 
-// Every Join button goes through here: it takes the credit and opens the call,
-// or says why it can't (e.g. not enough credit).
+// Every Join button goes through here: it opens "Get ready" (camera and mic check),
+// or says why you can't join (e.g. not enough credit).
 export const JoinButton = ({ bookingId, size, label, sessionTitle }: JoinButtonProps) => {
-  const joinCall = useDemoStore((state) => state.joinCall);
   const [problem, setProblem] = useState('');
   const [isProblemOpen, setIsProblemOpen] = useState(false);
 
   const join = (): void => {
-    if (joinCall(bookingId)) {
-      router.push({ pathname: '/call/[id]', params: { id: bookingId } });
-      return;
-    }
     const { bookings } = useDemoStore.getState();
     const booking = bookings.find((item) => item.id === bookingId);
-    setProblem(getJoinProblem(booking, bookings) ?? "This session isn't available.");
-    setIsProblemOpen(true);
+    const joinProblem = getJoinProblem(booking, bookings);
+    if (joinProblem) {
+      setProblem(joinProblem);
+      setIsProblemOpen(true);
+      return;
+    }
+    router.push({ pathname: '/join/[id]', params: { id: bookingId } });
   };
   const closeProblem = (): void => setIsProblemOpen(false);
 

@@ -13,6 +13,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ErrorState } from '@/primitives/ErrorState';
+import { Toast } from '@/primitives/Toast';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -68,6 +69,7 @@ const RootLayout = () => {
         <Stack.Screen name="edit-profile" options={{ presentation: 'modal' }} />
         <Stack.Screen name="session/new" options={{ presentation: 'modal' }} />
       </Stack>
+      <Toast />
     </KeyboardProvider>
   );
 };
