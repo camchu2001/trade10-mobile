@@ -16,12 +16,13 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GoneScreen } from '@/components/common/GoneScreen';
+import { PersonAvatar } from '@/components/people/PersonAvatar';
 import { BlockReportDialogs, type SafetyStep } from '@/components/safety/BlockReportDialogs';
 import { SelfView } from '@/components/sessions/SelfView';
 import { getTeacher } from '@/data/teachers';
 import { cn } from '@/lib/cn';
 import { getFirstName } from '@/lib/format';
-import { Avatar } from '@/primitives/Avatar';
+import { getTopicColor } from '@/lib/topicColors';
 import { Button, ButtonIcon, ButtonText } from '@/primitives/Button';
 import { Card } from '@/primitives/Card';
 import { Chip } from '@/primitives/Chip';
@@ -96,6 +97,7 @@ const VideoCall = () => {
   }
 
   const firstName = getFirstName(person.name);
+  const ringColor = getTopicColor(person.topic);
   const end = (): void => {
     endCall(booking.id);
     router.replace({ pathname: '/session-complete/[id]', params: { id: booking.id } });
@@ -149,7 +151,9 @@ const VideoCall = () => {
         </View>
 
         <View className="flex-1 items-center justify-center">
-          <Avatar size="xl" className="bg-primary-foreground/10" />
+          <View className={cn('absolute size-56 rounded-full opacity-25', ringColor)} />
+          <View className={cn('absolute size-48 rounded-full opacity-50', ringColor)} />
+          <PersonAvatar personId={person.id} size="3xl" />
         </View>
         <View className="flex-row items-end justify-between pb-4">
           <View className="rounded-sm bg-overlay px-2 py-1">

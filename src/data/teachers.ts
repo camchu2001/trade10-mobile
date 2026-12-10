@@ -6,6 +6,7 @@ export const ME = 'me';
 export const teachers: Teacher[] = [
   {
     id: 'jordan',
+    topic: 'Music',
     name: 'Jordan Lee',
     headline: 'Guitar teacher · Boston',
     rating: 4.9,
@@ -18,6 +19,7 @@ export const teachers: Teacher[] = [
   },
   {
     id: 'lucia',
+    topic: 'Languages',
     name: 'Lucía Gómez',
     headline: 'Spanish teacher · Native speaker',
     rating: 4.8,
@@ -30,6 +32,7 @@ export const teachers: Teacher[] = [
   },
   {
     id: 'sam',
+    topic: 'Music',
     name: 'Sam Rivera',
     headline: 'Fingerstyle guitarist · Providence',
     rating: 4.7,
@@ -42,6 +45,7 @@ export const teachers: Teacher[] = [
   },
   {
     id: 'mei',
+    topic: 'Music',
     name: 'Mei Tan',
     headline: 'Music theory tutor · Cambridge',
     rating: 4.8,
@@ -54,6 +58,7 @@ export const teachers: Teacher[] = [
   },
   {
     id: 'priya',
+    topic: 'Baking',
     name: 'Priya Shah',
     headline: 'Home baker · Somerville',
     rating: 4.9,
@@ -66,6 +71,7 @@ export const teachers: Teacher[] = [
   },
   {
     id: 'marco',
+    topic: 'Coding',
     name: 'Marco Diaz',
     headline: 'Software engineer · Boston',
     rating: 4.6,
@@ -78,6 +84,7 @@ export const teachers: Teacher[] = [
   },
   {
     id: 'hana',
+    topic: 'Languages',
     name: 'Hana Sato',
     headline: 'Japanese tutor · Brookline',
     rating: 4.9,
@@ -90,6 +97,7 @@ export const teachers: Teacher[] = [
   },
   {
     id: 'claire',
+    topic: 'Languages',
     name: 'Claire Martin',
     headline: 'French tutor · Native speaker',
     rating: 4.7,
@@ -102,6 +110,7 @@ export const teachers: Teacher[] = [
   },
   {
     id: 'noah',
+    topic: 'Baking',
     name: 'Noah Brooks',
     headline: 'Pastry cook · Cambridge',
     rating: 4.8,
@@ -114,6 +123,7 @@ export const teachers: Teacher[] = [
   },
   {
     id: 'theo',
+    topic: 'Coding',
     name: 'Theo Park',
     headline: 'Web developer · Boston',
     rating: 4.8,

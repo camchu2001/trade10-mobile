@@ -8,6 +8,8 @@ export type Topic = 'Music' | 'Languages' | 'Coding' | 'Baking';
 // Times are "HH:mm" (24h); days are 0 = Sunday … 6 = Saturday.
 export type Teacher = {
   id: string;
+  // The skill they teach. Their photo takes its color.
+  topic: Topic;
   name: string;
   headline: string;
   rating: number;

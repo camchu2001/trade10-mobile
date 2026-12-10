@@ -5,9 +5,12 @@ import Plus from 'lucide-react-native/icons/plus';
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 
+import { EmptyArt } from '@/components/common/EmptyArt';
 import { CreditPill } from '@/components/credits/CreditPill';
 import { KeyboardPreview } from '@/components/design-system/KeyboardPreview';
 import { StatesPreview } from '@/components/design-system/StatesPreview';
+import { PersonAvatar } from '@/components/people/PersonAvatar';
+import { ME } from '@/data/teachers';
 import { cn } from '@/lib/cn';
 import { Avatar } from '@/primitives/Avatar';
 import { Button, ButtonIcon, ButtonText } from '@/primitives/Button';
@@ -268,12 +271,26 @@ const DesignSystem = () => {
           {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((size) => (
             <Avatar key={size} size={size} />
           ))}
-          <Avatar size="lg" isYou />
+        </Row>
+        <Row>
+          {(['sm', 'md', 'lg', 'xl'] as const).map((size) => (
+            <PersonAvatar key={size} personId="lucia" size={size} />
+          ))}
+          <PersonAvatar personId={ME} size="lg" />
         </Row>
         <Row>
           {(['sm', 'md', 'lg'] as const).map((size) => (
             <Icon key={size} as={Plus} size={size} />
           ))}
+        </Row>
+      </Section>
+
+      <Section title="Empty-list drawings">
+        <Row>
+          {(['sessions', 'requests', 'search', 'credits'] as const).map((kind) => (
+            <EmptyArt key={kind} kind={kind} />
+          ))}
+          <EmptyArt kind="requests" topic="Languages" />
         </Row>
       </Section>
 
@@ -318,7 +335,7 @@ const DesignSystem = () => {
           onPress={() => setIsDialogOpen(true)}
         />
         <SheetHeader title="Sheet header" onSave={() => setIsDialogOpen(true)} />
-        <SuccessHeader title="Success header" message="Shown on done pages" />
+        <SuccessHeader title="Success header" message="Shown on done pages" topic="Languages" />
       </Section>
 
       <Section title="States">

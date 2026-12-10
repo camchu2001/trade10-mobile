@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
-import CalendarX from 'lucide-react-native/icons/calendar-x';
 import { View } from 'react-native';
 
+import { EmptyArt } from '@/components/common/EmptyArt';
 import { SectionTitle } from '@/components/common/SectionTitle';
 import { FeaturedDeck } from '@/components/home/FeaturedDeck';
 import { CreditPill } from '@/components/credits/CreditPill';
+import { PersonAvatar } from '@/components/people/PersonAvatar';
 import { BookingRow } from '@/components/sessions/BookingRow';
+import { ME } from '@/data/teachers';
 import { getGreeting } from '@/lib/dates';
 import { getFirstName } from '@/lib/format';
-import { Avatar } from '@/primitives/Avatar';
 import { Button, ButtonText } from '@/primitives/Button';
 import { EmptyState } from '@/primitives/EmptyState';
 import { Screen } from '@/primitives/Screen';
@@ -51,7 +52,7 @@ const Home = () => {
             size="icon"
             accessibilityLabel="Your profile"
             onPress={() => router.navigate('/profile')}>
-            <Avatar isYou />
+            <PersonAvatar personId={ME} />
           </Button>
         </View>
       </View>
@@ -69,7 +70,7 @@ const Home = () => {
       ))}
       {upcoming.length === 0 ? (
         <EmptyState
-          icon={CalendarX}
+          art={<EmptyArt kind="sessions" />}
           title="No upcoming sessions"
           message="Sessions you book show up here.">
           <Button onPress={() => router.push('/search')}>

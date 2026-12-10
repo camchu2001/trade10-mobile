@@ -1,12 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
 import CalendarIcon from 'lucide-react-native/icons/calendar';
-import CalendarX from 'lucide-react-native/icons/calendar-x';
-import History from 'lucide-react-native/icons/history';
 import List from 'lucide-react-native/icons/list';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { EmptyArt } from '@/components/common/EmptyArt';
 import { BookingRow } from '@/components/sessions/BookingRow';
 import type { Booking } from '@/data/types';
 import { formatLongDay, toDayKey, toStartOfDay } from '@/lib/dates';
@@ -91,7 +90,7 @@ const MySessions = () => {
           ))}
           {shownList.length === 0 && tab === 'upcoming' ? (
             <EmptyState
-              icon={CalendarX}
+              art={<EmptyArt kind="sessions" />}
               title="No upcoming sessions"
               message="Sessions you book show up here.">
               <Button onPress={() => router.push('/search')}>
@@ -101,7 +100,7 @@ const MySessions = () => {
           ) : null}
           {shownList.length === 0 && tab === 'past' ? (
             <EmptyState
-              icon={History}
+              art={<EmptyArt kind="sessions" />}
               title="No past sessions yet"
               message="Sessions you finish show up here, with your rating."
             />

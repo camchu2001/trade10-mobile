@@ -1,41 +1,18 @@
-import { cssInterop } from 'nativewind';
-import type { ReactNode } from 'react';
-import { type StyleProp, View, type ViewStyle } from 'react-native';
-import Svg, { Circle, Ellipse, G, Path, Text as SvgText } from 'react-native-svg';
+import { Circle, Ellipse, G, Path, Text as SvgText } from 'react-native-svg';
 
+import {
+  Drawing,
+  type DrawingLayer,
+  ink,
+  line,
+  paper,
+  solid,
+  sparkle,
+  thinLine,
+} from '@/components/common/Drawing';
 import type { Topic } from '@/data/types';
-import { cn } from '@/lib/cn';
 
-type LayerProps = {
-  children: ReactNode;
-  color?: string;
-  style?: StyleProp<ViewStyle>;
-  className?: string;
-};
-
-// One coat of paint: every shape in it uses currentColor, set by a text color class.
-const Layer = ({ children, ...props }: LayerProps) => (
-  <Svg viewBox="0 0 120 120" width="100%" height="100%" {...props}>
-    {children}
-  </Svg>
-);
-
-cssInterop(Layer, { className: { target: 'style', nativeStyleToProp: { color: true } } });
-
-const line = {
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 3,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-} as const;
-const thinLine = { ...line, strokeWidth: 1.75 } as const;
-const solid = { fill: 'currentColor' } as const;
 const labelFont = { fontFamily: 'Inter_700Bold', fontSize: 15, textAnchor: 'middle' } as const;
-
-const sparkle = (x: number, y: number, size: number): string =>
-  `M${x} ${y - size} Q${x + 1} ${y - 1} ${x + size} ${y} Q${x + 1} ${y + 1} ${x} ${y + size} ` +
-  `Q${x - 1} ${y + 1} ${x - size} ${y} Q${x - 1} ${y - 1} ${x} ${y - size} Z`;
 
 // Guitar parts, drawn upright and then tilted.
 const guitarBody =
@@ -55,13 +32,11 @@ const frosting =
   'M30 70 C22 70 22 58 31 56 C28 44 42 38 50 45 C53 33 70 33 72 44 C80 38 94 46 89 57 ' +
   'C98 59 98 70 90 70 Z';
 
-type ArtLayer = { tone: 'paper' | 'ink'; shapes: ReactNode };
-
 // One white-and-ink drawing per skill. Layers are painted in order: paper (white) under ink.
-const art: Record<Topic, ArtLayer[]> = {
+const art: Record<Topic, DrawingLayer[]> = {
   Music: [
     {
-      tone: 'paper',
+      color: paper,
       shapes: (
         <>
           <G transform="rotate(35 60 60)">
@@ -74,7 +49,7 @@ const art: Record<Topic, ArtLayer[]> = {
       ),
     },
     {
-      tone: 'ink',
+      color: ink,
       shapes: (
         <>
           <G transform="rotate(35 60 60)">
@@ -99,7 +74,7 @@ const art: Record<Topic, ArtLayer[]> = {
   ],
   Languages: [
     {
-      tone: 'paper',
+      color: paper,
       shapes: (
         <>
           <Path d={helloBubble} {...solid} />
@@ -108,7 +83,7 @@ const art: Record<Topic, ArtLayer[]> = {
       ),
     },
     {
-      tone: 'ink',
+      color: ink,
       shapes: (
         <>
           <Path d={helloBubble} {...line} />
@@ -121,7 +96,7 @@ const art: Record<Topic, ArtLayer[]> = {
       ),
     },
     {
-      tone: 'paper',
+      color: paper,
       shapes: (
         <SvgText x={74} y={88} {...labelFont} {...solid}>
           Hi!
@@ -131,7 +106,7 @@ const art: Record<Topic, ArtLayer[]> = {
   ],
   Coding: [
     {
-      tone: 'paper',
+      color: paper,
       shapes: (
         <>
           <Path d={laptopScreen} {...solid} />
@@ -141,7 +116,7 @@ const art: Record<Topic, ArtLayer[]> = {
       ),
     },
     {
-      tone: 'ink',
+      color: ink,
       shapes: (
         <>
           <Path d={laptopScreen} {...line} />
@@ -154,7 +129,7 @@ const art: Record<Topic, ArtLayer[]> = {
   ],
   Baking: [
     {
-      tone: 'paper',
+      color: paper,
       shapes: (
         <>
           <Path d={cupcakeCup} {...solid} />
@@ -164,7 +139,7 @@ const art: Record<Topic, ArtLayer[]> = {
       ),
     },
     {
-      tone: 'ink',
+      color: ink,
       shapes: (
         <>
           <Path d={cupcakeCup} {...line} />
@@ -182,22 +157,8 @@ const art: Record<Topic, ArtLayer[]> = {
 
 type TopicArtProps = { topic: Topic; className?: string };
 
-// The skill's drawing on featured cards, session banners and request cards. Only white and ink,
-// so it never adds a color.
+// The skill's drawing on featured cards, session banners, request cards and the teacher profile
+// band. Only white and ink, so it never adds a color.
 export const TopicArt = ({ topic, className }: TopicArtProps) => (
-  <View
-    accessibilityElementsHidden
-    importantForAccessibility="no-hide-descendants"
-    className={cn('size-28', className)}>
-    {art[topic].map((layer, index) => (
-      <Layer
-        key={index}
-        className={cn(
-          'absolute inset-0',
-          layer.tone === 'ink' ? 'text-foreground' : 'text-surface',
-        )}>
-        {layer.shapes}
-      </Layer>
-    ))}
-  </View>
+  <Drawing layers={art[topic]} className={className} />
 );

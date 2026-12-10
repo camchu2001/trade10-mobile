@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import CircleSlash from 'lucide-react-native/icons/circle-slash';
 
+import { EmptyArt } from '@/components/common/EmptyArt';
 import { Button, ButtonText } from '@/primitives/Button';
 import { EmptyState } from '@/primitives/EmptyState';
 import { Header } from '@/primitives/Header';
@@ -13,7 +13,10 @@ type GoneScreenProps = { title: string; message: string; isLeaving?: boolean };
 export const GoneScreen = ({ title, message, isLeaving = false }: GoneScreenProps) => (
   <Screen header={<Header title={title} />}>
     {isLeaving ? null : (
-      <EmptyState icon={CircleSlash} title={message} message="It may have been canceled.">
+      <EmptyState
+        art={<EmptyArt kind="sessions" />}
+        title={message}
+        message="It may have been canceled.">
         <Button onPress={() => router.dismissTo('/')}>
           <ButtonText>Back to Home</ButtonText>
         </Button>

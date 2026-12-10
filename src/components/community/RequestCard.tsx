@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { PersonAvatar } from '@/components/people/PersonAvatar';
 import { TagList } from '@/components/people/TagList';
 import { TopicBanner } from '@/components/sessions/TopicBanner';
 import { getPersonName, ME } from '@/data/teachers';
 import type { CommunityRequest } from '@/data/types';
 import { formatTimeAgo } from '@/lib/dates';
 import { getShortName } from '@/lib/format';
-import { Avatar } from '@/primitives/Avatar';
 import { Card } from '@/primitives/Card';
 import { Text } from '@/primitives/Text';
 
@@ -21,7 +21,7 @@ export const RequestCard = ({ request, children }: RequestCardProps) => {
     <Card className="gap-3">
       <TopicBanner size="sm" topic={request.topic} className="-mx-4 -mt-4" />
       <View className="flex-row items-center gap-2">
-        <Avatar size="sm" isYou={request.authorId === ME} />
+        <PersonAvatar personId={request.authorId} size="sm" />
         <View>
           <Text variant="body-small" weight="semibold">
             {author}

@@ -1,7 +1,7 @@
-import CalendarX from 'lucide-react-native/icons/calendar-x';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
+import { EmptyArt } from '@/components/common/EmptyArt';
 import { Button, ButtonText } from '@/primitives/Button';
 import { EmptyState } from '@/primitives/EmptyState';
 import { ErrorState } from '@/primitives/ErrorState';
@@ -53,7 +53,7 @@ export const StatesPreview = () => {
       ) : null}
       {state === 'empty' ? (
         <EmptyState
-          icon={CalendarX}
+          art={<EmptyArt kind="sessions" />}
           title="No upcoming sessions"
           message="Sessions you book show up here.">
           <Button onPress={() => pickState('loaded')}>

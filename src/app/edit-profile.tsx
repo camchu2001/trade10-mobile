@@ -2,9 +2,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { PersonAvatar } from '@/components/people/PersonAvatar';
 import { TagEditor } from '@/components/profile/TagEditor';
+import { ME } from '@/data/teachers';
 import type { Profile } from '@/data/types';
-import { Avatar } from '@/primitives/Avatar';
 import { SheetHeader } from '@/primitives/Header';
 import { Input, TextArea } from '@/primitives/Input';
 import { Screen } from '@/primitives/Screen';
@@ -36,7 +37,7 @@ const EditProfile = () => {
   return (
     <Screen header={<SheetHeader title="Edit profile" onSave={save} />}>
       <View className="items-center py-2">
-        <Avatar size="xl" isYou />
+        <PersonAvatar personId={ME} size="xl" />
       </View>
       <Input
         label="Name"

@@ -1,8 +1,8 @@
-import History from 'lucide-react-native/icons/history';
 import Minus from 'lucide-react-native/icons/minus';
 import Plus from 'lucide-react-native/icons/plus';
 import { View } from 'react-native';
 
+import { EmptyArt } from '@/components/common/EmptyArt';
 import { getPersonName } from '@/data/teachers';
 import { formatShortDate } from '@/lib/dates';
 import { cn } from '@/lib/cn';
@@ -86,7 +86,7 @@ const Credits = () => {
       })}
       {history.length === 0 ? (
         <EmptyState
-          icon={History}
+          art={<EmptyArt kind="credits" />}
           title="No credit history yet"
           message="Minutes you teach and learn show up here after each call."
         />

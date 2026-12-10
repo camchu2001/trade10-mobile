@@ -40,6 +40,7 @@ const SessionComplete = () => {
     <Screen>
       <SuccessHeader
         title="Session complete"
+        topic={session.topic}
         message={`${booking.length} minutes with ${firstName} · ${session.title}`}
       />
       <Text weight="semibold" className="mt-2 text-center">

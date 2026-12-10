@@ -8,10 +8,10 @@ import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { GoneScreen } from '@/components/common/GoneScreen';
+import { PersonAvatar } from '@/components/people/PersonAvatar';
 import { SelfView } from '@/components/sessions/SelfView';
-import { getTeacher } from '@/data/teachers';
+import { getTeacher, ME } from '@/data/teachers';
 import { getFirstName } from '@/lib/format';
-import { Avatar } from '@/primitives/Avatar';
 import { Button, ButtonText } from '@/primitives/Button';
 import { Card } from '@/primitives/Card';
 import { Header } from '@/primitives/Header';
@@ -109,7 +109,7 @@ const GetReady = () => {
         className="h-72 items-center justify-center gap-2 rounded-lg bg-call">
         {isCameraOn && hasCamera ? null : (
           <>
-            <Avatar size="xl" isYou />
+            <PersonAvatar personId={ME} size="xl" />
             <Text variant="body-small" className="text-primary-foreground">
               Camera is off
             </Text>
