@@ -2,9 +2,9 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import Pencil from 'lucide-react-native/icons/pencil';
 import Plus from 'lucide-react-native/icons/plus';
-import Presentation from 'lucide-react-native/icons/presentation';
 import { useState } from 'react';
 
+import { EmptyArt } from '@/components/common/EmptyArt';
 import { CreditPill } from '@/components/credits/CreditPill';
 import { PersonHeader } from '@/components/people/PersonHeader';
 import { TagList } from '@/components/people/TagList';
@@ -49,7 +49,7 @@ const Profile = () => {
           <ButtonIcon as={Pencil} />
         </Button>
       </PageTitle>
-      <PersonHeader name={profile.name} headline={profile.headline} isYou>
+      <PersonHeader personId={ME} name={profile.name} headline={profile.headline}>
         <CreditPill minutes={balance} />
       </PersonHeader>
       <SegmentedControl options={profileTabs} value={tab} onChange={setTab} />
@@ -95,7 +95,7 @@ const Profile = () => {
             </Button>
           ) : (
             <EmptyState
-              icon={Presentation}
+              art={<EmptyArt kind="sessions" />}
               title="No sessions yet"
               message="Offer a session so others can book you and you earn minutes.">
               <Button onPress={openNewOffer}>

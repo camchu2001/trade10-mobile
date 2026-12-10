@@ -4,11 +4,11 @@ import { View } from 'react-native';
 
 import { GoneScreen } from '@/components/common/GoneScreen';
 import { CostSummary } from '@/components/credits/CostSummary';
+import { PersonAvatar } from '@/components/people/PersonAvatar';
 import { getTeacher } from '@/data/teachers';
 import type { BookingNotes, Length } from '@/data/types';
 import { formatDayChip, formatTime, toDayKey } from '@/lib/dates';
 import { formatLengths, getFirstName } from '@/lib/format';
-import { Avatar } from '@/primitives/Avatar';
 import { Button, ButtonText } from '@/primitives/Button';
 import { Card } from '@/primitives/Card';
 import { Chip } from '@/primitives/Chip';
@@ -92,7 +92,7 @@ const BookSession = () => {
         </View>
       }>
       <Card className="flex-row items-center gap-3">
-        <Avatar size="sm" />
+        <PersonAvatar personId={teacher.id} size="sm" />
         <View className="flex-1">
           <Text weight="semibold">{session.title}</Text>
           <Text variant="body-small" className="text-muted-foreground">

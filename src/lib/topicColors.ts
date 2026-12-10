@@ -9,4 +9,14 @@ const topicColors: Record<Topic, string> = {
   Baking: 'bg-card-1',
 };
 
+// The same colors as text classes, for drawings painted with currentColor.
+const topicTextColors: Record<Topic, string> = {
+  Music: 'text-card-1',
+  Languages: 'text-card-2',
+  Coding: 'text-card-3',
+  Baking: 'text-card-1',
+};
+
 export const getTopicColor = (topic: Topic): string => topicColors[topic];
+
+export const getTopicTextColor = (topic: Topic): string => topicTextColors[topic];

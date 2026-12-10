@@ -1,10 +1,11 @@
 import CircleAlert from 'lucide-react-native/icons/circle-alert';
 import RotateCw from 'lucide-react-native/icons/rotate-cw';
 import { useEffect } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 
 import { Button, ButtonIcon, ButtonText } from '@/primitives/Button';
 import { EmptyState } from '@/primitives/EmptyState';
+import { Icon } from '@/primitives/Icon';
 
 type ErrorStateProps = { title?: string; message?: string; onRetry: () => void };
 
@@ -20,7 +21,14 @@ export const ErrorState = ({
   }, [title, message]);
 
   return (
-    <EmptyState icon={CircleAlert} title={title} message={message}>
+    <EmptyState
+      art={
+        <View className="size-14 items-center justify-center rounded-full bg-muted">
+          <Icon as={CircleAlert} size="lg" className="text-muted-foreground" />
+        </View>
+      }
+      title={title}
+      message={message}>
       <Button variant="secondary" onPress={onRetry}>
         <ButtonIcon as={RotateCw} />
         <ButtonText>Try again</ButtonText>

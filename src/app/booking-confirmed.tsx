@@ -27,6 +27,7 @@ const BookingConfirmed = () => {
     <Screen>
       <SuccessHeader
         title="You're booked!"
+        topic={session.topic}
         message={`${getFirstName(teacher.name)} will see your notes before the call.`}
       />
       <Card className="mb-3 gap-1">

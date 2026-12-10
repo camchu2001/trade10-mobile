@@ -62,8 +62,8 @@ const SessionDetails = () => {
         {session.title}
       </Text>
       <PersonRow
+        personId={session.teacherId}
         name={isMine ? `${profile.name} (you)` : getPersonName(session.teacherId)}
-        isYou={isMine}
         onPress={openTeacher}>
         <Rating rating={session.rating} reviewCount={session.reviewCount} />
       </PersonRow>

@@ -1,18 +1,14 @@
-import type { LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { Icon } from '@/primitives/Icon';
 import { Text } from '@/primitives/Text';
 
-type EmptyStateProps = { icon: LucideIcon; title: string; message?: string; children?: ReactNode };
+type EmptyStateProps = { art: ReactNode; title: string; message?: string; children?: ReactNode };
 
-// Shown when there's nothing to list: icon in a grey circle, title, one line, then any buttons.
-export const EmptyState = ({ icon, title, message, children }: EmptyStateProps) => (
+// Shown when there's nothing to list: a small drawing, title, one line, then any buttons.
+export const EmptyState = ({ art, title, message, children }: EmptyStateProps) => (
   <View className="items-center gap-2 px-6 py-10">
-    <View className="mb-2 size-14 items-center justify-center rounded-full bg-muted">
-      <Icon as={icon} size="lg" className="text-muted-foreground" />
-    </View>
+    <View className="mb-2">{art}</View>
     <Text variant="subhead" className="text-center">
       {title}
     </Text>

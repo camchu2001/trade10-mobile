@@ -79,7 +79,11 @@ const TeacherProfile = () => {
 
   return (
     <Screen header={<Header title="Teacher profile" />}>
-      <PersonHeader name={teacher.name} headline={teacher.headline}>
+      <PersonHeader
+        personId={teacher.id}
+        name={teacher.name}
+        headline={teacher.headline}
+        topic={teacher.topic}>
         <Rating rating={teacher.rating} detail={`${teacher.sessionCount} sessions`} />
       </PersonHeader>
       <SegmentedControl options={profileTabs} value={tab} onChange={setTab} />

@@ -75,6 +75,7 @@ const BookedSessionDetails = () => {
         {session.title}
       </Text>
       <PersonRow
+        personId={person.id}
         name={person.name}
         onPress={() => router.push({ pathname: '/teacher/[id]', params: { id: person.id } })}>
         <Rating rating={session.rating} reviewCount={session.reviewCount} />

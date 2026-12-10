@@ -1,12 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import Check from 'lucide-react-native/icons/check';
-import MessageCircle from 'lucide-react-native/icons/message-circle';
 import Plus from 'lucide-react-native/icons/plus';
-import SearchX from 'lucide-react-native/icons/search-x';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import { type ReactElement, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { EmptyArt } from '@/components/common/EmptyArt';
 import { FeedFilterSheet } from '@/components/community/FeedFilterSheet';
 import { RequestCard } from '@/components/community/RequestCard';
 import { topics } from '@/data/sessions';
@@ -191,7 +190,7 @@ const Community = () => {
           ))}
           {feed.length === 0 ? (
             <EmptyState
-              icon={SearchX}
+              art={<EmptyArt kind="search" />}
               title="No requests match"
               message="Try other words or filters.">
               <Button variant="secondary" onPress={clearSearch}>
@@ -202,7 +201,7 @@ const Community = () => {
         </>
       ) : (
         <EmptyState
-          icon={MessageCircle}
+          art={<EmptyArt kind="requests" topic={topic ?? undefined} />}
           title={topic ? `No ${topic} requests yet` : 'No requests yet'}
           message="Ask for help and teachers with this skill can offer a session.">
           <Button onPress={openNewRequest}>

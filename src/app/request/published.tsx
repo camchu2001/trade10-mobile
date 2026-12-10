@@ -19,6 +19,7 @@ const RequestPublished = () => {
     <Screen>
       <SuccessHeader
         title="Your request is live"
+        topic={request.topic}
         message="Teachers with this skill can now see it and offer to help."
       />
       <RequestCard request={request} />

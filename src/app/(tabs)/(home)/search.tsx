@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import SearchX from 'lucide-react-native/icons/search-x';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
+import { EmptyArt } from '@/components/common/EmptyArt';
+import { PersonAvatar } from '@/components/people/PersonAvatar';
 import { Rating } from '@/components/sessions/Rating';
 import { getPersonName, getTeacher, teachers } from '@/data/teachers';
 import type { LevelFilter, Session, Teacher } from '@/data/types';
@@ -141,7 +142,7 @@ const SearchResults = () => {
       {isLoading ? <SkeletonList /> : null}
       {!isLoading && resultCount === 0 ? (
         <EmptyState
-          icon={SearchX}
+          art={<EmptyArt kind="search" />}
           title={`No ${noun}s found`}
           message="Try another word, or clear the search and filters.">
           <Button variant="secondary" onPress={clearSearch}>
@@ -164,6 +165,7 @@ const SearchResults = () => {
                 key={session.id}
                 title={session.title}
                 subtitle={`with ${getPersonName(session.teacherId)} · ${session.level}`}
+                leading={<PersonAvatar personId={session.teacherId} />}
                 onPress={() =>
                   router.push({ pathname: '/session/[id]', params: { id: session.id } })
                 }>
@@ -182,6 +184,7 @@ const SearchResults = () => {
               key={teacher.id}
               title={teacher.name}
               subtitle={teacher.headline}
+              leading={<PersonAvatar personId={teacher.id} />}
               onPress={() =>
                 router.push({ pathname: '/teacher/[id]', params: { id: teacher.id } })
               }>
