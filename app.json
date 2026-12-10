@@ -28,6 +28,14 @@
     "plugins": [
       "expo-router",
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Trade10 uses your camera to show you in video sessions.",
+          "microphonePermission": "Trade10 uses your microphone so others can hear you in video sessions.",
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",

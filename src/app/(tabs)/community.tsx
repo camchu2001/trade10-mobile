@@ -37,16 +37,18 @@ import { useDemoStore } from '@/store/demoStore';
 const scrollGap = 40;
 
 // A feed of learners' requests: search, skill chips, then requests grouped by day.
-// The picked topic lives in the link (?topic=Coding), so "Back to Community" after posting
-// opens All, where the new request is at the top.
+// The picked chip lives in the link (?topic=Coding, ?show=mine for Yours), so "Back to
+// Community" after posting opens All, where the new request is at the top.
 const Community = () => {
-  const params = useLocalSearchParams<{ topic?: string }>();
+  const params = useLocalSearchParams<{ topic?: string; show?: string }>();
   const topic = topics.find((item) => item === params.topic) ?? null;
+  const isMineOnly = params.show === 'mine';
   const requests = useDemoStore((state) => state.requests);
   const blockedIds = useDemoStore((state) => state.blockedIds);
   const offeredRequestIds = useDemoStore((state) => state.offeredRequestIds);
   const offerHelp = useDemoStore((state) => state.offerHelp);
   const withdrawOffer = useDemoStore((state) => state.withdrawOffer);
+  const closeRequest = useDemoStore((state) => state.closeRequest);
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<FeedFilters>(defaultFeedFilters);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -56,23 +58,32 @@ const Community = () => {
   // Kept after the pop-up closes, so its words don't go blank while it fades out.
   const [requestToWithdraw, setRequestToWithdraw] = useState<CommunityRequest | null>(null);
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
+  const [requestToClose, setRequestToClose] = useState<CommunityRequest | null>(null);
+  const [isCloseOpen, setIsCloseOpen] = useState(false);
 
   // A new request clears the search and filters, so it can't be hidden by them.
   const [requestCount, setRequestCount] = useState(requests.length);
   if (requests.length !== requestCount) {
     setRequestCount(requests.length);
-    setQuery('');
-    setFilters(defaultFeedFilters);
+    if (requests.length > requestCount) {
+      setQuery('');
+      setFilters(defaultFeedFilters);
+    }
   }
 
   const topicRequests = requests.filter(
-    (request) => !blockedIds.includes(request.authorId) && (!topic || request.topic === topic),
+    (request) =>
+      !blockedIds.includes(request.authorId) &&
+      (!topic || request.topic === topic) &&
+      (!isMineOnly || request.authorId === ME),
   );
   const feed = getFeed(topicRequests, filters, query);
   const [firstGroup, ...laterGroups] = groupFeed(feed, filters.sort);
   const filterCount = countFilters(filters);
 
-  const pickTopic = (value: Topic | null): void => router.setParams({ topic: value ?? '' });
+  const pickTopic = (value: Topic | null): void =>
+    router.setParams({ topic: value ?? '', show: '' });
+  const pickMine = (): void => router.setParams({ topic: '', show: 'mine' });
   // A new request starts on the picked topic.
   const openNewRequest = (): void =>
     router.push({ pathname: '/request/new', params: topic ? { topic } : {} });
@@ -96,10 +107,38 @@ const Community = () => {
     if (requestToWithdraw) withdrawOffer(requestToWithdraw.id);
     setIsWithdrawOpen(false);
   };
+  // Your own request: Close asks first, then takes it off Community.
+  const askClose = (request: CommunityRequest): void => {
+    setRequestToClose(request);
+    setIsCloseOpen(true);
+  };
+  const close = (): void => {
+    if (requestToClose) closeRequest(requestToClose.id);
+    setIsCloseOpen(false);
+  };
 
   const renderCard = (request: CommunityRequest): ReactElement => (
     <RequestCard key={request.id} request={request}>
-      {request.authorId === ME ? null : offeredRequestIds.includes(request.id) ? (
+      {request.authorId === ME ? (
+        <View className="flex-row gap-2">
+          <Button
+            variant="secondary"
+            size="compact"
+            accessibilityLabel={`Edit request: ${request.title}`}
+            onPress={() =>
+              router.push({ pathname: '/request/edit/[id]', params: { id: request.id } })
+            }>
+            <ButtonText>Edit</ButtonText>
+          </Button>
+          <Button
+            variant="destructive-outline"
+            size="compact"
+            accessibilityLabel={`Close request: ${request.title}`}
+            onPress={() => askClose(request)}>
+            <ButtonText>Close request</ButtonText>
+          </Button>
+        </View>
+      ) : offeredRequestIds.includes(request.id) ? (
         <Chip
           variant="success"
           shape="square"
@@ -140,9 +179,15 @@ const Community = () => {
         contentContainerClassName="gap-2 px-5">
         <Chip
           label="All"
-          variant={topic === null ? 'selected' : 'outline'}
-          ticksOnTap={topic !== null}
+          variant={topic === null && !isMineOnly ? 'selected' : 'outline'}
+          ticksOnTap={topic !== null || isMineOnly}
           onPress={() => pickTopic(null)}
+        />
+        <Chip
+          label="Yours"
+          variant={isMineOnly ? 'selected' : 'outline'}
+          ticksOnTap={!isMineOnly}
+          onPress={pickMine}
         />
         {topics.map((item) => (
           <Chip
@@ -202,7 +247,13 @@ const Community = () => {
       ) : (
         <EmptyState
           art={<EmptyArt kind="requests" topic={topic ?? undefined} />}
-          title={topic ? `No ${topic} requests yet` : 'No requests yet'}
+          title={
+            isMineOnly
+              ? "You haven't posted a request"
+              : topic
+                ? `No ${topic} requests yet`
+                : 'No requests yet'
+          }
           message="Ask for help and teachers with this skill can offer a session.">
           <Button onPress={openNewRequest}>
             <ButtonText>New request</ButtonText>
@@ -236,6 +287,18 @@ const Community = () => {
         </Button>
         <Button variant="destructive-outline" size="lg" onPress={withdraw}>
           <ButtonText>Withdraw offer</ButtonText>
+        </Button>
+      </Dialog>
+      <Dialog
+        visible={isCloseOpen}
+        title="Close this request?"
+        message={`“${requestToClose?.title ?? 'Your request'}” comes off Community, and teachers can't offer to help anymore. You can post a new one anytime.`}
+        onClose={() => setIsCloseOpen(false)}>
+        <Button size="lg" onPress={() => setIsCloseOpen(false)}>
+          <ButtonText>Keep request</ButtonText>
+        </Button>
+        <Button variant="destructive-outline" size="lg" onPress={close}>
+          <ButtonText>Close request</ButtonText>
         </Button>
       </Dialog>
     </Screen>

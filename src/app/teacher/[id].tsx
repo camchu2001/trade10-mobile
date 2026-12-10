@@ -33,13 +33,17 @@ const profileTabs: { value: ProfileTab; label: string }[] = [
   { value: 'availability', label: 'Availability' },
 ];
 
+// The link can open a tab and name a session (?tab=availability&session=…), e.g. from a
+// session's "See all times".
 const TeacherProfile = () => {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const teacher = getTeacher(id);
+  const params = useLocalSearchParams<{ id: string; tab?: string; session?: string }>();
+  const teacher = getTeacher(params.id);
   const sessions = useDemoStore((state) => state.sessions);
   const bookings = useDemoStore((state) => state.bookings);
   const blockedIds = useDemoStore((state) => state.blockedIds);
-  const [tab, setTab] = useState<ProfileTab>('about');
+  const [tab, setTab] = useState<ProfileTab>(
+    params.tab === 'availability' ? 'availability' : 'about',
+  );
   const [safetyStep, setSafetyStep] = useState<SafetyStep | null>(null);
   const [isLeaving, setIsLeaving] = useState(false);
   const [pickedDay, setPickedDay] = useState<Date | null>(null);
@@ -62,10 +66,13 @@ const TeacherProfile = () => {
     setIsChoosingSession(false);
     router.push({ pathname: '/book/[id]', params: { id: session.id, time } });
   };
-  // One session books straight away; with more, a pop-up asks which one.
+  // The session from the link, or the only one, books straight away; else a pop-up asks which.
+  const sessionToBook =
+    offeredSessions.find((session) => session.id === params.session) ??
+    (offeredSessions.length === 1 ? offeredSessions[0] : undefined);
   const pickTime = (time: string): void => {
-    if (offeredSessions.length === 1) {
-      book(offeredSessions[0], time);
+    if (sessionToBook) {
+      book(sessionToBook, time);
       return;
     }
     setChosenTime(time);
