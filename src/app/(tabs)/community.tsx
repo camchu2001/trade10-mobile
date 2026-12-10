@@ -235,7 +235,7 @@ const Community = () => {
         <Button size="lg" onPress={() => setIsWithdrawOpen(false)}>
           <ButtonText>Keep offer</ButtonText>
         </Button>
-        <Button variant="destructive" size="lg" onPress={withdraw}>
+        <Button variant="destructive-outline" size="lg" onPress={withdraw}>
           <ButtonText>Withdraw offer</ButtonText>
         </Button>
       </Dialog>

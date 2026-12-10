@@ -24,7 +24,6 @@ module.exports = {
       call: color('call'),
       destructive: {
         DEFAULT: color('destructive'),
-        foreground: color('destructive-foreground'),
         text: color('destructive-text'),
       },
       success: color('success'),

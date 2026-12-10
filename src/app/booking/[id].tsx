@@ -118,14 +118,14 @@ const BookedSessionDetails = () => {
 
       <Dialog
         visible={isCancelOpen}
-        title="Cancel this session?"
-        message={`${session.title} with ${firstName} · ${when}. ${firstName} will be told that you cancelled.`}
+        title="Cancel this booking?"
+        message={`${session.title} with ${firstName} · ${when}. ${firstName} will be told that you canceled.`}
         onClose={() => setIsCancelOpen(false)}>
         <Button size="lg" onPress={() => setIsCancelOpen(false)}>
           <ButtonText>Keep booking</ButtonText>
         </Button>
-        <Button variant="destructive" size="lg" onPress={cancel}>
-          <ButtonText>Cancel session</ButtonText>
+        <Button variant="destructive-outline" size="lg" onPress={cancel}>
+          <ButtonText>Cancel booking</ButtonText>
         </Button>
       </Dialog>
     </Screen>

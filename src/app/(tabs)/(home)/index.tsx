@@ -18,7 +18,7 @@ import { getBalance, getBookableSessions } from '@/store/selectors';
 
 // How many featured cards and upcoming sessions Home shows.
 const featuredCount = 3;
-const upcomingCount = 2;
+const upcomingCount = 3;
 
 type SectionTitleProps = { title: string; linkLabel: string; href: Href };
 

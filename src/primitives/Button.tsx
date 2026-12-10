@@ -14,7 +14,6 @@ const buttonVariants = cva('flex-row items-center justify-center gap-2 active:op
       secondary: 'border border-primary bg-surface',
       muted: 'bg-muted',
       ghost: 'bg-transparent',
-      destructive: 'bg-destructive',
       'destructive-outline': 'border border-destructive bg-surface',
     },
     size: {
@@ -40,7 +39,6 @@ const contentColor: Record<ButtonVariant, string> = {
   secondary: 'text-foreground',
   muted: 'text-foreground',
   ghost: 'text-foreground',
-  destructive: 'text-destructive-foreground',
   'destructive-outline': 'text-destructive-text',
 };
 
