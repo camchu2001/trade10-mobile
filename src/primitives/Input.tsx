@@ -20,10 +20,15 @@ cssInterop(BaseInput, {
 
 type InputProps = BaseInputProps & { label?: string; error?: string };
 
+// The bold name above a form field (Input, chip pickers, tag fields).
+export const FieldLabel = ({ children }: { children: string }) => (
+  <Text weight="semibold">{children}</Text>
+);
+
 // A one-line text box with an optional label. `error` outlines it and shows the message below.
 export const Input = ({ label, error, className, ...props }: InputProps) => (
   <View className="gap-2">
-    {label ? <Text variant="label">{label}</Text> : null}
+    {label ? <FieldLabel>{label}</FieldLabel> : null}
     <BaseInput
       accessibilityLabel={label}
       placeholderClassName="text-muted-foreground"

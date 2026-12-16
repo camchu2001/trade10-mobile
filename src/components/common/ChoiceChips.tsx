@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { Chip } from '@/primitives/Chip';
+import { FieldLabel } from '@/primitives/Input';
 import { Text } from '@/primitives/Text';
 
 type ChoiceChipsProps<T extends string | number> = {
@@ -26,7 +27,7 @@ export const ChoiceChips = <T extends string | number>({
   error,
 }: ChoiceChipsProps<T>) => (
   <View className="gap-2">
-    <Text variant="label">{label}</Text>
+    <FieldLabel>{label}</FieldLabel>
     <View className="flex-row flex-wrap gap-2">
       {options.map((option) => (
         <Chip

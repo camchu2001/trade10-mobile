@@ -5,8 +5,7 @@ import { View } from 'react-native';
 import { Button, ButtonText } from '@/primitives/Button';
 import { Chip } from '@/primitives/Chip';
 import { Dialog } from '@/primitives/Dialog';
-import { Input } from '@/primitives/Input';
-import { Text } from '@/primitives/Text';
+import { FieldLabel, Input } from '@/primitives/Input';
 
 type TagEditorProps = {
   label: string;
@@ -45,7 +44,7 @@ export const TagEditor = ({ label, noun, tags, onChange }: TagEditorProps) => {
 
   return (
     <View className="gap-2">
-      <Text variant="label">{label}</Text>
+      <FieldLabel>{label}</FieldLabel>
       <View className="flex-row flex-wrap gap-2">
         {tags.map((tag) => (
           <Chip
