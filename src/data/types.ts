@@ -72,6 +72,7 @@ export type CommunityRequest = {
   id: string;
   authorId: string;
   topic: Topic;
+  tags: string[];
   skill: string;
   title: string;
   need: string;

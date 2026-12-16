@@ -11,9 +11,9 @@ import {
   sortLabels,
 } from '@/lib/requestFeed';
 import { Button, ButtonText } from '@/primitives/Button';
+import { FieldLabel } from '@/primitives/Input';
 import { RadioGroup } from '@/primitives/RadioGroup';
 import { Sheet } from '@/primitives/Sheet';
-import { Text } from '@/primitives/Text';
 
 const sortOptions = (Object.keys(sortLabels) as FeedSort[]).map((value) => ({
   value,
@@ -49,7 +49,7 @@ export const FeedFilterSheet = ({
       </Button>
     }>
     <View>
-      <Text variant="label">Sort by</Text>
+      <FieldLabel>Sort by</FieldLabel>
       <RadioGroup
         options={sortOptions}
         value={filters.sort}

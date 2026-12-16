@@ -1,8 +1,10 @@
 import { useState } from 'react';
 
 import { ChoiceChips } from '@/components/common/ChoiceChips';
-import { lengths, topics } from '@/data/sessions';
-import type { CommunityRequest, Length, Level, Topic } from '@/data/types';
+import { TagInput } from '@/components/common/TagInput';
+import { lengths } from '@/data/sessions';
+import type { CommunityRequest, Length, Level } from '@/data/types';
+import { getTagTopic, readTag } from '@/lib/tags';
 import { Button, ButtonText } from '@/primitives/Button';
 import { Header } from '@/primitives/Header';
 import { Input, TextArea } from '@/primitives/Input';
@@ -21,7 +23,8 @@ type RequestFormProps = {
   onSubmit: (fields: RequestFields) => void;
 };
 
-// The request form (New request, Edit request). Skill and need must be filled in.
+// The request form (New request, Edit request). Skill, need and at least one tag must be filled in.
+// The tags set the skill color; with no known tag it stays on `startValues.topic`.
 export const RequestForm = ({
   title,
   intro,
@@ -32,18 +35,25 @@ export const RequestForm = ({
   const [skill, setSkill] = useState(startValues.skill);
   const [need, setNeed] = useState(startValues.need);
   const [feedback, setFeedback] = useState(startValues.feedback);
-  const [topic, setTopic] = useState<Topic>(startValues.topic);
+  const [tags, setTags] = useState(startValues.tags);
+  const [tagDraft, setTagDraft] = useState('');
   const [level, setLevel] = useState<Level>(startValues.level);
   const [length, setLength] = useState<Length>(startValues.length);
   const [isShowingErrors, setIsShowingErrors] = useState(false);
 
   const submit = (): void => {
-    if (!skill.trim() || !need.trim()) {
+    // A tag still in the box counts, as if return was pressed.
+    const draftTag = readTag(tagDraft, tags);
+    const allTags = draftTag && 'tag' in draftTag ? [...tags, draftTag.tag] : tags;
+    setTags(allTags);
+    setTagDraft('');
+    if (!skill.trim() || !need.trim() || allTags.length === 0) {
       setIsShowingErrors(true);
       return;
     }
     onSubmit({
-      topic,
+      topic: getTagTopic(allTags) ?? startValues.topic,
+      tags: allTags,
       skill: skill.trim(),
       title: `Feedback on my ${skill.trim()}`,
       need: need.trim(),
@@ -69,24 +79,13 @@ export const RequestForm = ({
         onChangeText={setSkill}
         error={isShowingErrors && !skill.trim() ? 'Add the skill you want help with.' : undefined}
       />
-      <ChoiceChips
-        label="Topic"
-        options={topics}
-        isPicked={(item) => item === topic}
-        onPress={setTopic}
-      />
-      <TextArea
-        label="What do you need help with?"
-        placeholder="What are you working on? Where are you stuck?"
-        value={need}
-        onChangeText={setNeed}
-        error={isShowingErrors && !need.trim() ? 'Say what you need help with.' : undefined}
-      />
-      <TextArea
-        label="What feedback do you want? (optional)"
-        placeholder="e.g., watch my technique and tell me what to fix"
-        value={feedback}
-        onChangeText={setFeedback}
+      <TagInput
+        label="Tags"
+        tags={tags}
+        onChange={setTags}
+        draft={tagDraft}
+        onDraftChange={setTagDraft}
+        error={isShowingErrors && tags.length === 0 ? 'Add at least one tag.' : undefined}
       />
       <ChoiceChips
         label="Your level"
@@ -100,6 +99,19 @@ export const RequestForm = ({
         isPicked={(item) => item === length}
         onPress={setLength}
         formatOption={(item) => `${item} min`}
+      />
+      <TextArea
+        label="What do you need help with?"
+        placeholder="What are you working on? Where are you stuck?"
+        value={need}
+        onChangeText={setNeed}
+        error={isShowingErrors && !need.trim() ? 'Say what you need help with.' : undefined}
+      />
+      <TextArea
+        label="What feedback do you want? (optional)"
+        placeholder="e.g., watch my technique and tell me what to fix"
+        value={feedback}
+        onChangeText={setFeedback}
       />
     </Screen>
   );

@@ -14,7 +14,7 @@ import { Text } from '@/primitives/Text';
 type RequestCardProps = { request: CommunityRequest; children?: ReactNode };
 
 // A community request: a band in its skill's color, who and when, title, what they need,
-// tags, then any buttons.
+// its tags, level and length, then any buttons.
 export const RequestCard = ({ request, children }: RequestCardProps) => {
   const author = request.authorId === ME ? 'You' : getShortName(getPersonName(request.authorId));
   return (
@@ -38,7 +38,7 @@ export const RequestCard = ({ request, children }: RequestCardProps) => {
           {request.need}
         </Text>
       </View>
-      <TagList tags={[request.level, `${request.length} min`]} />
+      <TagList tags={[...new Set([...request.tags, request.level, `${request.length} min`])]} />
       {children}
     </Card>
   );
