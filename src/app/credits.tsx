@@ -14,16 +14,20 @@ import { Icon } from '@/primitives/Icon';
 import { Screen } from '@/primitives/Screen';
 import { Text } from '@/primitives/Text';
 import { useDemoStore } from '@/store/demoStore';
-import { getCreditTotals } from '@/store/selectors';
+import { type CreditLine, getCreditLines, getCreditTotals } from '@/store/selectors';
 
-// Your balance and its history: every call you joined (taught = + in sage, learned = − in salmon).
+const getLineLabel = (line: CreditLine): string => {
+  if (line.kind === 'taught') return 'Taught';
+  if (line.kind === 'booked') return 'Booked';
+  return line.booking.status === 'canceled' ? 'Refund: canceled' : 'Refund: missed';
+};
+
+// Your balance and its history: + for teaching and refunds (sage), − for booking (salmon).
 const Credits = () => {
   const bookings = useDemoStore((state) => state.bookings);
   const sessions = useDemoStore((state) => state.sessions);
   const { earned, spent } = getCreditTotals(bookings);
-  const history = bookings
-    .filter((booking) => booking.joinedAt)
-    .sort((a, b) => (b.joinedAt ?? '').localeCompare(a.joinedAt ?? ''));
+  const history = getCreditLines(bookings);
 
   return (
     <Screen header={<Header title="Credits" />}>
@@ -46,39 +50,40 @@ const Credits = () => {
         </Card>
       </View>
       <Text variant="body-small" className="text-muted-foreground">
-        Teach to earn, learn to spend. Sessions are 15, 30 or 45 min, and the minutes move when you
-        join the call.
+        Teach to earn, learn to spend. Booking takes the minutes; if you cancel or miss the call,
+        you get them back.
       </Text>
 
       <Text variant="subhead" className="mt-3">
         History
       </Text>
-      {history.map((booking) => {
-        const isTaught = booking.role === 'teacher';
+      {history.map((line) => {
+        const { booking } = line;
+        const isPlus = line.minutes > 0;
         const title = sessions.find((session) => session.id === booking.sessionId)?.title ?? '';
         const person = getFirstName(getPersonName(booking.personId));
         return (
           <View
-            key={booking.id}
+            key={line.id}
             accessible
             className="flex-row items-center gap-3 border-b border-border pb-3">
             <View
               className={cn(
                 'size-8 items-center justify-center rounded-full',
-                isTaught ? 'bg-earned' : 'bg-spent',
+                isPlus ? 'bg-earned' : 'bg-spent',
               )}>
-              <Icon as={isTaught ? Plus : Minus} size="sm" />
+              <Icon as={isPlus ? Plus : Minus} size="sm" />
             </View>
             <View className="flex-1">
               <Text weight="medium">
-                {isTaught ? 'Taught' : 'Learned'} {title}
+                {getLineLabel(line)} {title}
               </Text>
               <Text variant="body-small" className="text-muted-foreground">
-                {isTaught ? 'to' : 'with'} {person} · {formatShortDate(booking.startsAt)}
+                {line.kind === 'taught' ? 'to' : 'with'} {person} · {formatShortDate(line.at)}
               </Text>
             </View>
-            <Text weight="semibold" className={isTaught ? 'text-success' : undefined}>
-              {isTaught ? '+' : '−'}
+            <Text weight="semibold" className={isPlus ? 'text-success' : undefined}>
+              {isPlus ? '+' : '−'}
               {booking.length} min
             </Text>
           </View>
@@ -88,7 +93,7 @@ const Credits = () => {
         <EmptyState
           art={<EmptyArt kind="credits" />}
           title="No credit history yet"
-          message="Minutes you teach and learn show up here after each call."
+          message="Minutes you earn and spend show up here."
         />
       ) : null}
     </Screen>

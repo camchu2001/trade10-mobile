@@ -18,19 +18,24 @@ cssInterop(BaseInput, {
   placeholderClassName: { target: false, nativeStyleToProp: { color: 'placeholderTextColor' } },
 });
 
-type InputProps = BaseInputProps & { label?: string; error?: string };
+type InputProps = BaseInputProps & { label?: string; error?: string; isRequired?: boolean };
 
-// The bold name above a form field (Input, chip pickers, tag fields).
-export const FieldLabel = ({ children }: { children: string }) => (
-  <Text weight="semibold">{children}</Text>
+type FieldLabelProps = { children: string; isRequired?: boolean };
+
+// The bold name above a form field (Input, chip pickers, tag fields). Required ones end in a red *.
+export const FieldLabel = ({ children, isRequired = false }: FieldLabelProps) => (
+  <Text weight="semibold" accessibilityLabel={isRequired ? `${children}, required` : undefined}>
+    {children}
+    {isRequired ? <Text className="text-destructive-text">{' *'}</Text> : null}
+  </Text>
 );
 
 // A one-line text box with an optional label. `error` outlines it and shows the message below.
-export const Input = ({ label, error, className, ...props }: InputProps) => (
+export const Input = ({ label, error, isRequired, className, ...props }: InputProps) => (
   <View className="gap-2">
-    {label ? <FieldLabel>{label}</FieldLabel> : null}
+    {label ? <FieldLabel isRequired={isRequired}>{label}</FieldLabel> : null}
     <BaseInput
-      accessibilityLabel={label}
+      accessibilityLabel={isRequired ? `${label}, required` : label}
       placeholderClassName="text-muted-foreground"
       className={cn(
         'h-11 rounded-sm border bg-surface px-3 font-sans-regular text-body text-foreground',

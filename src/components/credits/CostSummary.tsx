@@ -24,12 +24,12 @@ const CostRow = ({ label, amount, variant }: CostRowProps) => (
 
 type CostSummaryProps = { cost: number; balance: number };
 
-// Book's mini receipt: what the session costs, your credit and what's left after the call.
+// Book's mini receipt: your credit, what this session takes from it, and what's left.
 export const CostSummary = ({ cost, balance }: CostSummaryProps) => (
   <Card className="py-3">
-    <CostRow label="This session" amount={`−${cost} min`} variant="spent" />
     <CostRow label="Your credit" amount={`${balance} min`} variant="credits" />
+    <CostRow label="This session" amount={`−${cost} min`} variant="spent" />
     <View className="h-px bg-border" />
-    <CostRow label="Left after the call" amount={`${balance - cost} min`} variant="earned" />
+    <CostRow label="Left after booking" amount={`${balance - cost} min`} variant="earned" />
   </Card>
 );

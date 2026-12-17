@@ -44,11 +44,11 @@ const SessionComplete = () => {
         message={`${booking.length} minutes with ${firstName} · ${session.title}`}
       />
       <Text weight="semibold" className="mt-2 text-center">
-        How was it? (optional)
+        How was it?
       </Text>
       <StarRating value={rating} onChange={setRating} className="self-center" />
       <TextArea
-        label={`Feedback for ${firstName} (optional)`}
+        label={`Feedback for ${firstName}`}
         placeholder="What helped? What could be better?"
         value={review}
         onChangeText={setReview}

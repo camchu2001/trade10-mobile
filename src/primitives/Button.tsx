@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { type ComponentProps, createContext, type ReactNode, useContext } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
 import { Icon } from '@/primitives/Icon';
@@ -15,6 +15,9 @@ const buttonVariants = cva('flex-row items-center justify-center gap-2 active:op
       muted: 'bg-muted',
       ghost: 'bg-transparent',
       'destructive-outline': 'border border-destructive bg-surface',
+      // Skill-color fills for Home's shortcuts.
+      lilac: 'bg-card-2',
+      sage: 'bg-card-1',
     },
     size: {
       sm: 'h-8 rounded-full px-4',
@@ -26,6 +29,9 @@ const buttonVariants = cva('flex-row items-center justify-center gap-2 active:op
       'icon-sm': 'size-8 rounded-full',
       // Floats over the page (FloatingButton): round with just an icon, wider with a label.
       floating: 'h-12 min-w-12 rounded-full px-3.5 shadow-float',
+      // A pill with its icon in a white dot at the start (Home's shortcuts). Grows taller when
+      // big text wraps the words.
+      shortcut: 'min-h-12 justify-start gap-1.5 rounded-full py-1 pl-1.5 pr-3',
     },
   },
   defaultVariants: { variant: 'primary', size: 'md' },
@@ -40,6 +46,8 @@ const contentColor: Record<ButtonVariant, string> = {
   muted: 'text-foreground',
   ghost: 'text-foreground',
   'destructive-outline': 'text-destructive-text',
+  lilac: 'text-foreground',
+  sage: 'text-foreground',
 };
 
 // Pads small buttons' touch area up to 44×44 without changing how they look.
@@ -51,6 +59,7 @@ const tapPadding: Record<ButtonSize, number> = {
   icon: (minTapSize - 40) / 2,
   'icon-sm': (minTapSize - 32) / 2,
   floating: 0,
+  shortcut: 0,
 };
 
 const ButtonContext = createContext<{ variant: ButtonVariant; size: ButtonSize }>({
@@ -89,13 +98,15 @@ export const ButtonText = ({ className, ...props }: ComponentProps<typeof Text>)
       variant={size === 'sm' || size === 'compact' ? 'body-small' : 'body'}
       // Bold so red words on white read clearly.
       weight={variant === 'destructive-outline' ? 'bold' : 'semibold'}
-      className={cn(contentColor[variant], className)}
+      className={cn(contentColor[variant], size === 'shortcut' && 'shrink', className)}
       {...props}
     />
   );
 };
 
 export const ButtonIcon = ({ className, ...props }: ComponentProps<typeof Icon>) => {
-  const { variant } = useContext(ButtonContext);
-  return <Icon size="sm" className={cn(contentColor[variant], className)} {...props} />;
+  const { variant, size } = useContext(ButtonContext);
+  const icon = <Icon size="sm" className={cn(contentColor[variant], className)} {...props} />;
+  if (size !== 'shortcut') return icon;
+  return <View className="size-8 items-center justify-center rounded-full bg-surface">{icon}</View>;
 };

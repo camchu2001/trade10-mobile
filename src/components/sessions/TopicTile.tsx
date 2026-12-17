@@ -3,6 +3,7 @@ import CakeSlice from 'lucide-react-native/icons/cake-slice';
 import CodeXml from 'lucide-react-native/icons/code-xml';
 import MessagesSquare from 'lucide-react-native/icons/messages-square';
 import Music from 'lucide-react-native/icons/music';
+import Sparkles from 'lucide-react-native/icons/sparkles';
 import { View } from 'react-native';
 
 import type { Topic } from '@/data/types';
@@ -15,6 +16,7 @@ const topicIcons: Record<Topic, LucideIcon> = {
   Languages: MessagesSquare,
   Coding: CodeXml,
   Baking: CakeSlice,
+  Other: Sparkles,
 };
 
 type TopicTileProps = { topic: Topic };

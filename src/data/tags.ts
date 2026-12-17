@@ -38,4 +38,5 @@ export const suggestedTags: Record<Topic, string[]> = {
     'Command line',
   ],
   Baking: ['Baking', 'Sourdough', 'Bread', 'Cookies', 'Pie crust', 'Cakes', 'Pastry'],
+  Other: [],
 };

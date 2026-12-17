@@ -20,11 +20,20 @@ type TagInputProps = {
   draft: string;
   onDraftChange: (text: string) => void;
   error?: string;
+  isRequired?: boolean;
 };
 
 // Type a tag and press return (or a comma) to add it. Known tags are suggested as you type,
 // and a typo is fixed when it's added ("pyhton" → Python), with a way to keep what you typed.
-export const TagInput = ({ label, tags, onChange, draft, onDraftChange, error }: TagInputProps) => {
+export const TagInput = ({
+  label,
+  tags,
+  onChange,
+  draft,
+  onDraftChange,
+  error,
+  isRequired,
+}: TagInputProps) => {
   // The added tag that matches what was typed, shown as an error.
   const [takenTag, setTakenTag] = useState('');
   const [fix, setFix] = useState<TagFix | null>(null);
@@ -65,7 +74,7 @@ export const TagInput = ({ label, tags, onChange, draft, onDraftChange, error }:
 
   return (
     <View className="gap-2">
-      <FieldLabel>{label}</FieldLabel>
+      <FieldLabel isRequired={isRequired}>{label}</FieldLabel>
       <Text variant="body-small" className="text-muted-foreground">
         {`Press return after each tag. Up to ${maxTags}.`}
       </Text>

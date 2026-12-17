@@ -11,7 +11,7 @@ import MicOff from 'lucide-react-native/icons/mic-off';
 import PhoneOff from 'lucide-react-native/icons/phone-off';
 import Video from 'lucide-react-native/icons/video';
 import VideoOff from 'lucide-react-native/icons/video-off';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -20,12 +20,14 @@ import { PersonAvatar } from '@/components/people/PersonAvatar';
 import { BlockReportDialogs, type SafetyStep } from '@/components/safety/BlockReportDialogs';
 import { SelfView } from '@/components/sessions/SelfView';
 import { getTeacher } from '@/data/teachers';
+import { useNow } from '@/hooks/useNow';
 import { cn } from '@/lib/cn';
 import { getFirstName } from '@/lib/format';
 import { getTopicColor } from '@/lib/topicColors';
 import { Button, ButtonIcon, ButtonText } from '@/primitives/Button';
 import { Card } from '@/primitives/Card';
 import { Chip } from '@/primitives/Chip';
+import { Dialog } from '@/primitives/Dialog';
 import { Icon } from '@/primitives/Icon';
 import { Text } from '@/primitives/Text';
 import { useDemoStore } from '@/store/demoStore';
@@ -61,12 +63,12 @@ const CallControl = ({ icon, label, isOn, variant = 'muted', onPress }: CallCont
   </View>
 );
 
-// "08:42 left", counted from when you joined.
-const formatTimeLeft = (joinedAt: string, minutes: number, now: number): string => {
-  const secondsLeft = Math.max(
-    0,
-    Math.round((Date.parse(joinedAt) + minutes * 60000 - now) / 1000),
-  );
+// Seconds left in the call, counted from when you joined (0 once time is up).
+const getSecondsLeft = (joinedAt: string, minutes: number, now: number): number =>
+  Math.max(0, Math.round((Date.parse(joinedAt) + minutes * 60000 - now) / 1000));
+
+// "08:42 left".
+const formatTimeLeft = (secondsLeft: number): string => {
   const pad = (value: number): string => String(value).padStart(2, '0');
   return `${pad(Math.floor(secondsLeft / 60))}:${pad(secondsLeft % 60)} left`;
 };
@@ -77,20 +79,16 @@ const VideoCall = () => {
   const booking = useDemoStore((state) => state.bookings.find((item) => item.id === params.id));
   const endCall = useDemoStore((state) => state.endCall);
   const [cameraPermission] = useCameraPermissions();
-  const [now, setNow] = useState(() => Date.now());
+  const now = useNow(1000);
   const [isMuted, setIsMuted] = useState(params.mic === 'off');
   const [isCameraOff, setIsCameraOff] = useState(params.camera === 'off');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [safetyStep, setSafetyStep] = useState<SafetyStep | null>(null);
+  const [isEndOpen, setIsEndOpen] = useState(false);
   const person = booking ? getTeacher(booking.personId) : undefined;
   // Measured from the whole phone screen, so the top row clears the notch on this
   // full-screen page too.
   const insets = useSafeAreaInsets();
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   if (!booking?.joinedAt || !person) {
     return <GoneScreen title="Video call" message="This call isn't available" />;
@@ -98,9 +96,16 @@ const VideoCall = () => {
 
   const firstName = getFirstName(person.name);
   const ringColor = getTopicColor(person.topic);
+  const secondsLeft = getSecondsLeft(booking.joinedAt, booking.length, now);
   const end = (): void => {
+    setIsEndOpen(false);
     endCall(booking.id);
     router.replace({ pathname: '/session-complete/[id]', params: { id: booking.id } });
+  };
+  // You can't rejoin, so End call asks first while time is left.
+  const askToEnd = (): void => {
+    if (secondsLeft === 0) end();
+    else setIsEndOpen(true);
   };
   const openSafety = (step: SafetyStep): void => {
     setIsMenuOpen(false);
@@ -122,7 +127,7 @@ const VideoCall = () => {
           <Chip
             variant="selected"
             icon={Clock}
-            label={formatTimeLeft(booking.joinedAt, booking.length, now)}
+            label={formatTimeLeft(secondsLeft)}
             className="border-transparent bg-overlay"
           />
           <Button
@@ -191,8 +196,21 @@ const VideoCall = () => {
           isOn={!isCameraOff}
           onPress={() => setIsCameraOff(!isCameraOff)}
         />
-        <CallControl icon={PhoneOff} label="End call" variant="secondary" onPress={end} />
+        <CallControl icon={PhoneOff} label="End call" variant="secondary" onPress={askToEnd} />
       </View>
+
+      <Dialog
+        visible={isEndOpen}
+        title="End this call?"
+        message={`You have ${formatTimeLeft(secondsLeft)}. Once the call ends, you can't rejoin.`}
+        onClose={() => setIsEndOpen(false)}>
+        <Button size="lg" onPress={() => setIsEndOpen(false)}>
+          <ButtonText>Stay in call</ButtonText>
+        </Button>
+        <Button variant="destructive-outline" size="lg" onPress={end}>
+          <ButtonText>End call</ButtonText>
+        </Button>
+      </Dialog>
 
       <BlockReportDialogs
         person={person}

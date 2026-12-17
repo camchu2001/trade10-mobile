@@ -14,6 +14,7 @@ type ChoiceChipsProps<T extends string | number> = {
   // Turns the number options into words, e.g. 15 → "15 min".
   formatOption?: (option: T) => string;
   error?: string;
+  isRequired?: boolean;
 };
 
 // A form field made of chips: a label, then one chip per option.
@@ -25,9 +26,10 @@ export const ChoiceChips = <T extends string | number>({
   formatOption = String,
   canPickMany = false,
   error,
+  isRequired,
 }: ChoiceChipsProps<T>) => (
   <View className="gap-2">
-    <FieldLabel>{label}</FieldLabel>
+    <FieldLabel isRequired={isRequired}>{label}</FieldLabel>
     <View className="flex-row flex-wrap gap-2">
       {options.map((option) => (
         <Chip

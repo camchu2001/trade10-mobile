@@ -4,7 +4,7 @@ import type { Teacher } from '@/data/types';
 import { getFirstName } from '@/lib/format';
 import { Button, ButtonText } from '@/primitives/Button';
 import { Dialog } from '@/primitives/Dialog';
-import { Input } from '@/primitives/Input';
+import { FieldLabel, Input } from '@/primitives/Input';
 import { RadioGroup } from '@/primitives/RadioGroup';
 import { Text } from '@/primitives/Text';
 import { useDemoStore } from '@/store/demoStore';
@@ -118,10 +118,10 @@ export const BlockReportDialogs = ({
         'Help us keep Trade10 a safe and respectful learning community. Your report will be kept confidential.',
       buttons: (
         <>
-          <Text weight="medium">Why are you reporting this user?</Text>
+          <FieldLabel isRequired>Why are you reporting this user?</FieldLabel>
           <RadioGroup options={reasons} value={reason} onChange={pickReason} />
           <Input
-            label="Additional details (optional)"
+            label="Additional details"
             placeholder="Tell us what happened…"
             value={details}
             onChangeText={setDetails}

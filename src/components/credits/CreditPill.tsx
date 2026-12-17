@@ -5,7 +5,7 @@ import { Chip } from '@/primitives/Chip';
 
 type CreditPillProps = { minutes: number };
 
-// The yellow "45 min" pill on Home and Profile. A tap opens Credits.
+// The yellow "120 min" pill on Home and Profile. A tap opens Credits.
 export const CreditPill = ({ minutes }: CreditPillProps) => (
   <Chip
     size="sm"

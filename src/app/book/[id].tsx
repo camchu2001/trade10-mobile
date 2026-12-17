@@ -5,19 +5,25 @@ import { View } from 'react-native';
 import { GoneScreen } from '@/components/common/GoneScreen';
 import { CostSummary } from '@/components/credits/CostSummary';
 import { PersonAvatar } from '@/components/people/PersonAvatar';
+import { BookingNotesFields } from '@/components/sessions/BookingNotesFields';
 import { getTeacher } from '@/data/teachers';
 import type { BookingNotes, Length } from '@/data/types';
-import { formatDayChip, formatTime, toDayKey } from '@/lib/dates';
+import { formatDayAndTime, formatDayChip, formatTime, formatWhen, toDayKey } from '@/lib/dates';
 import { formatLengths, getFirstName } from '@/lib/format';
 import { Button, ButtonText } from '@/primitives/Button';
 import { Card } from '@/primitives/Card';
 import { Chip } from '@/primitives/Chip';
 import { Header } from '@/primitives/Header';
-import { Input, TextArea } from '@/primitives/Input';
 import { Screen } from '@/primitives/Screen';
 import { Text } from '@/primitives/Text';
 import { useDemoStore } from '@/store/demoStore';
-import { getBalance, getBookingProblem, getOpenTimes } from '@/store/selectors';
+import {
+  getBalance,
+  getBookingProblem,
+  getClashProblem,
+  getNextFreeTime,
+  getOpenTimes,
+} from '@/store/selectors';
 
 const shownDayCount = 5;
 
@@ -56,9 +62,14 @@ const BookSession = () => {
   const shownDay = pickedDay ?? (startsAt ? toKey(startsAt) : firstDay);
   const dayTimes = openTimes.filter((item) => toKey(item) === shownDay);
   const isTimeOpen = startsAt !== null && openTimes.includes(startsAt);
-  const problem =
-    getBookingProblem(session, length, bookings, blockedIds) ??
-    (isTimeOpen ? null : 'Pick a time to continue.');
+  const bookingProblem = getBookingProblem(session, length, bookings, blockedIds);
+  const clashProblem = startsAt && isTimeOpen ? getClashProblem(startsAt, length, bookings) : null;
+  const problem = bookingProblem ?? (isTimeOpen ? clashProblem : 'Pick a time to continue.');
+  // Another time only fixes a clash, so only then is the next free one offered.
+  const nextFreeTime =
+    startsAt && clashProblem && !bookingProblem
+      ? getNextFreeTime(openTimes, startsAt, length, bookings)
+      : null;
 
   // A new day clears the picked time; tapping the day already shown changes nothing.
   const pickDay = (key: string): void => {
@@ -66,8 +77,11 @@ const BookSession = () => {
     setPickedDay(key);
     setStartsAt(null);
   };
-  const changeNote = (field: keyof BookingNotes, text: string): void =>
-    setNotes({ ...notes, [field]: text });
+  const pickNextFreeTime = (): void => {
+    if (!nextFreeTime) return;
+    setPickedDay(toKey(nextFreeTime));
+    setStartsAt(nextFreeTime);
+  };
   const confirm = (): void => {
     if (!startsAt) return;
     const bookingId = bookSession({ sessionId: session.id, length, startsAt, notes });
@@ -84,8 +98,21 @@ const BookSession = () => {
               {problem}
             </Text>
           ) : (
-            <CostSummary cost={length} balance={getBalance(bookings)} />
+            <>
+              {/* What Confirm books, so you don't scroll back up to check. */}
+              {startsAt ? (
+                <Text weight="semibold" className="text-center">
+                  {`${formatDayAndTime(startsAt)} · ${length} min with ${firstName}`}
+                </Text>
+              ) : null}
+              <CostSummary cost={length} balance={getBalance(bookings)} />
+            </>
           )}
+          {nextFreeTime ? (
+            <Button variant="secondary" size="lg" onPress={pickNextFreeTime}>
+              <ButtonText>{`Pick ${formatWhen(nextFreeTime)} instead`}</ButtonText>
+            </Button>
+          ) : null}
           <Button size="lg" disabled={problem !== null} onPress={confirm}>
             <ButtonText>Confirm booking</ButtonText>
           </Button>
@@ -141,8 +168,8 @@ const BookSession = () => {
                 key={item}
                 label={formatTime(item)}
                 variant={item === startsAt ? 'selected' : 'outline'}
-                ticksOnTap={item !== startsAt}
-                onPress={() => setStartsAt(item)}
+                ticksOnTap
+                onPress={() => setStartsAt(item === startsAt ? null : item)}
               />
             ))}
           </View>
@@ -154,26 +181,9 @@ const BookSession = () => {
       )}
 
       <Text variant="subhead" className="mt-3">
-        {hasOpenTimes ? 4 : 3}. Tell {firstName} what you need
+        {hasOpenTimes ? 4 : 3}. Notes for {firstName}
       </Text>
-      <Input
-        label="What skill are you practicing?"
-        placeholder="e.g., what you're working on now"
-        value={notes.practicing}
-        onChangeText={(text) => changeNote('practicing', text)}
-      />
-      <TextArea
-        label="What specifically do you need help with?"
-        placeholder="e.g., where you get stuck"
-        value={notes.needHelp}
-        onChangeText={(text) => changeNote('needHelp', text)}
-      />
-      <TextArea
-        label="What would you like the teacher to observe or give feedback on?"
-        placeholder="e.g., what they should watch for"
-        value={notes.feedback}
-        onChangeText={(text) => changeNote('feedback', text)}
-      />
+      <BookingNotesFields notes={notes} onChange={setNotes} />
     </Screen>
   );
 };

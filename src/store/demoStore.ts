@@ -20,6 +20,7 @@ type NewOffer = Omit<Session, 'id' | 'teacherId' | 'rating' | 'reviewCount' | 'i
 type DemoStore = SeedData & {
   bookSession: (booking: NewBooking) => string | null;
   cancelBooking: (id: string) => void;
+  updateBookingNotes: (id: string, notes: BookingNotes) => void;
   joinCall: (id: string) => boolean;
   endCall: (id: string) => void;
   rateSession: (id: string, rating: number, review: string) => void;
@@ -38,6 +39,12 @@ type DemoStore = SeedData & {
 let idCount = 0;
 const createId = (prefix: string): string => `${prefix}-${idCount++}`;
 
+const cancel = (booking: Booking): Booking => ({
+  ...booking,
+  status: 'canceled',
+  canceledAt: new Date().toISOString(),
+});
+
 const updateBooking = (
   bookings: Booking[],
   id: string,
@@ -48,7 +55,7 @@ const updateBooking = (
 export const useDemoStore = create<DemoStore>()((set, get) => ({
   ...createSeed(),
 
-  // Adds the booking to My Sessions. Credit only comes off when you join the call.
+  // Adds the booking to My Sessions and takes its minutes from your credit.
   bookSession: (booking) => {
     const { sessions, bookings, blockedIds } = get();
     const session = sessions.find((item) => item.id === booking.sessionId);
@@ -60,23 +67,29 @@ export const useDemoStore = create<DemoStore>()((set, get) => ({
       personId: session.teacherId,
       role: 'learner',
       status: 'upcoming',
+      bookedAt: new Date().toISOString(),
     };
     set({ bookings: [...bookings, added] });
     return id;
   },
 
-  // Removes a booking you haven't joined yet. Nothing changes in Credits.
+  // Cancels a booking you haven't joined yet; its minutes come back to your credit.
   cancelBooking: (id) =>
     set(({ bookings }) => ({
-      bookings: bookings.filter((item) => item.id !== id || item.joinedAt !== undefined),
+      bookings: updateBooking(bookings, id, (item) => (item.joinedAt ? item : cancel(item))),
     })),
 
-  // Takes the length off your credit (once) and adds the line to Credits history.
-  // Returns false, and changes nothing, when your credit is too low.
+  updateBookingNotes: (id, notes) =>
+    set(({ bookings }) => ({
+      bookings: updateBooking(bookings, id, (item) => ({ ...item, notes })),
+    })),
+
+  // Marks the call joined; teaching earns its minutes now. Returns false, and changes nothing,
+  // when Join isn't open.
   joinCall: (id) => {
     const { bookings } = get();
     const booking = bookings.find((item) => item.id === id);
-    if (!booking || getJoinProblem(booking, bookings)) return false;
+    if (!booking || getJoinProblem(booking)) return false;
     if (booking.joinedAt) return true;
     const joinedAt = new Date().toISOString();
     set({ bookings: updateBooking(bookings, id, (item) => ({ ...item, joinedAt })) });
@@ -124,15 +137,16 @@ export const useDemoStore = create<DemoStore>()((set, get) => ({
   blockTeacher: (teacherId) =>
     set(({ blockedIds, bookings }) => ({
       blockedIds: blockedIds.includes(teacherId) ? blockedIds : [...blockedIds, teacherId],
-      bookings: bookings.filter(
-        (item) =>
-          item.personId !== teacherId || item.status !== 'upcoming' || item.joinedAt !== undefined,
+      bookings: bookings.map((item) =>
+        item.personId === teacherId && item.status === 'upcoming' && !item.joinedAt
+          ? cancel(item)
+          : item,
       ),
     })),
 
   updateProfile: (changes) => set(({ profile }) => ({ profile: { ...profile, ...changes } })),
 
-  // Adds your offer to Profile ("Your sessions"); others can find and book it.
+  // Adds your offer to Profile ("Sessions you teach"); others can find and book it.
   createOffer: (offer) => {
     const id = createId('offer');
     const added: Session = { ...offer, id, teacherId: ME, rating: 0, reviewCount: 0 };

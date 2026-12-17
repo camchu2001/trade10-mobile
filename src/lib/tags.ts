@@ -80,11 +80,11 @@ export const readTag = (text: string, added: string[]): TagResult => {
   return closest ? { tag, fixedFrom: typed } : { tag };
 };
 
-// The skill of the first tag that belongs to one (Guitar → Music), else null.
-export const getTagTopic = (tags: string[]): Topic | null => {
+// The skill of the first tag that belongs to one (Guitar → Music), else Other.
+export const getTagTopic = (tags: string[]): Topic => {
   for (const tag of tags) {
     const topic = topics.find((item) => findTag(suggestedTags[item], tag));
     if (topic) return topic;
   }
-  return null;
+  return 'Other';
 };

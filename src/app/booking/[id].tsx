@@ -10,6 +10,7 @@ import { JoinButton } from '@/components/sessions/JoinButton';
 import { Rating } from '@/components/sessions/Rating';
 import { TopicBanner } from '@/components/sessions/TopicBanner';
 import { getTeacher } from '@/data/teachers';
+import { timeLabelRefreshMs, useNow } from '@/hooks/useNow';
 import { formatDayAndTime, formatShortDate } from '@/lib/dates';
 import { getFirstName } from '@/lib/format';
 import { Button, ButtonText } from '@/primitives/Button';
@@ -21,8 +22,10 @@ import { Screen } from '@/primitives/Screen';
 import { Text } from '@/primitives/Text';
 import { showToast } from '@/primitives/Toast';
 import { useDemoStore } from '@/store/demoStore';
+import { getEndedNote, getJoinTiming, joinOpensLabel } from '@/store/selectors';
 
-// Booked session details: your notes, Join and Cancel. A past session shows read-only.
+// Booked session details: your notes (editable until the call), Join and Cancel. Before Join
+// opens, its turned-off button says when. A past session shows read-only.
 const BookedSessionDetails = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const booking = useDemoStore((state) => state.bookings.find((item) => item.id === id));
@@ -32,9 +35,10 @@ const BookedSessionDetails = () => {
   const cancelBooking = useDemoStore((state) => state.cancelBooking);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
+  const now = useNow(booking?.status === 'upcoming' ? timeLabelRefreshMs : null);
   const person = booking ? getTeacher(booking.personId) : undefined;
 
-  if (!booking || !session || !person) {
+  if (!booking || booking.status === 'canceled' || !session || !person) {
     return (
       <GoneScreen
         title="Session details"
@@ -46,6 +50,9 @@ const BookedSessionDetails = () => {
 
   const firstName = getFirstName(person.name);
   const isUpcoming = booking.status === 'upcoming';
+  const timing = getJoinTiming(booking, now);
+  const canEditNotes =
+    isUpcoming && booking.role === 'learner' && !booking.joinedAt && timing !== 'ended';
   const when = formatDayAndTime(booking.startsAt);
   const notes = [
     { label: 'Practicing', text: booking.notes.practicing },
@@ -85,9 +92,21 @@ const BookedSessionDetails = () => {
       <TagList tags={[`${booking.length} min`, 'Live 1-on-1 video', session.level]} />
 
       <Card className="mt-2 gap-3">
-        <Text weight="semibold">
-          {booking.role === 'learner' ? `Your notes for ${firstName}` : `Notes from ${firstName}`}
-        </Text>
+        <View className="flex-row items-center justify-between gap-2">
+          <Text weight="semibold" className="flex-1">
+            {booking.role === 'learner' ? `Your notes for ${firstName}` : `Notes from ${firstName}`}
+          </Text>
+          {canEditNotes ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onPress={() =>
+                router.push({ pathname: '/booking/notes/[id]', params: { id: booking.id } })
+              }>
+              <ButtonText>{notes.length === 0 ? 'Add notes' : 'Edit'}</ButtonText>
+            </Button>
+          ) : null}
+        </View>
         {notes.map((note) => (
           <View key={note.label}>
             <Text variant="label" className="text-muted-foreground">
@@ -98,20 +117,28 @@ const BookedSessionDetails = () => {
         ))}
         {notes.length === 0 ? (
           <Text variant="body-small" className="text-muted-foreground">
-            No notes were added.
+            No notes added.
           </Text>
         ) : null}
       </Card>
 
       {isUpcoming ? (
         <View className="mt-3 gap-3">
-          <JoinButton
-            bookingId={booking.id}
-            size="lg"
-            label="Join video call"
-            sessionTitle={session.title}
-          />
-          {booking.joinedAt ? null : (
+          {timing === 'open' ? (
+            <JoinButton
+              bookingId={booking.id}
+              size="lg"
+              label="Join video call"
+              sessionTitle={session.title}
+            />
+          ) : timing === 'early' ? (
+            <Button size="lg" disabled>
+              <ButtonText>{joinOpensLabel}</ButtonText>
+            </Button>
+          ) : (
+            <Text className="text-center text-muted-foreground">{getEndedNote(booking)}</Text>
+          )}
+          {booking.joinedAt || timing === 'ended' ? null : (
             <Button variant="destructive-outline" size="lg" onPress={() => setIsCancelOpen(true)}>
               <ButtonText>Cancel booking</ButtonText>
             </Button>
@@ -122,7 +149,7 @@ const BookedSessionDetails = () => {
       <Dialog
         visible={isCancelOpen}
         title="Cancel this booking?"
-        message={`${session.title} with ${firstName} · ${when}. ${firstName} will be told that you canceled. Your credit doesn't change: minutes only come off when you join a call.`}
+        message={`${session.title} with ${firstName} · ${when}. ${firstName} will be told that you canceled. Your ${booking.length} min come back to your credit.`}
         onClose={() => setIsCancelOpen(false)}>
         <Button size="lg" onPress={() => setIsCancelOpen(false)}>
           <ButtonText>Keep booking</ButtonText>
