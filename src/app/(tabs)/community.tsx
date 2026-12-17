@@ -1,6 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import Check from 'lucide-react-native/icons/check';
-import Plus from 'lucide-react-native/icons/plus';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import { type ReactElement, useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -26,15 +25,11 @@ import { Button, ButtonText } from '@/primitives/Button';
 import { Chip } from '@/primitives/Chip';
 import { Dialog } from '@/primitives/Dialog';
 import { EmptyState } from '@/primitives/EmptyState';
-import { FloatingButton } from '@/primitives/FloatingButton';
 import { PageTitle } from '@/primitives/PageTitle';
 import { Screen } from '@/primitives/Screen';
 import { SearchBar } from '@/primitives/SearchBar';
 import { Text } from '@/primitives/Text';
 import { useDemoStore } from '@/store/demoStore';
-
-// How far you scroll before New request shrinks to just +.
-const scrollGap = 40;
 
 // A feed of learners' requests: search, skill chips, then requests grouped by day.
 // The picked chip lives in the link (?topic=Coding, ?show=mine for Yours), so "Back to
@@ -52,7 +47,6 @@ const Community = () => {
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<FeedFilters>(defaultFeedFilters);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [isAtTop, setIsAtTop] = useState(true);
   const [offerName, setOfferName] = useState('');
   const [isOfferOpen, setIsOfferOpen] = useState(false);
   // Kept after the pop-up closes, so its words don't go blank while it fades out.
@@ -160,16 +154,7 @@ const Community = () => {
   );
 
   return (
-    <Screen
-      onScroll={(offsetY) => setIsAtTop(offsetY < scrollGap)}
-      floating={
-        <FloatingButton
-          icon={Plus}
-          label="New request"
-          isExpanded={isAtTop}
-          onPress={openNewRequest}
-        />
-      }>
+    <Screen>
       <PageTitle title="Community" />
       <SearchBar value={query} onChangeText={setQuery} placeholder="Search requests" />
       <ScrollView
