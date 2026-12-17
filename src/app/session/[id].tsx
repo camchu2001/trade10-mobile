@@ -54,7 +54,7 @@ const SessionDetails = () => {
             </Text>
           ) : null}
           <Button size="lg" disabled={problem !== null} onPress={() => book()}>
-            <ButtonText>Book this session</ButtonText>
+            <ButtonText>Continue to booking</ButtonText>
           </Button>
         </View>
       }>

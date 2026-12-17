@@ -62,9 +62,10 @@ const RootLayout = () => {
         <Stack.Screen name="booking-confirmed" options={doneOptions} />
         <Stack.Screen name="request/published" options={doneOptions} />
         <Stack.Screen name="session-complete/[id]" options={doneOptions} />
+        {/* Not a modal: swapping a modal for Session complete flashed My Sessions in between. */}
         <Stack.Screen
           name="call/[id]"
-          options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+          options={{ animation: 'slide_from_bottom', gestureEnabled: false }}
         />
         <Stack.Screen name="edit-profile" options={{ presentation: 'modal' }} />
         <Stack.Screen name="booking/notes/[id]" options={{ presentation: 'modal' }} />
