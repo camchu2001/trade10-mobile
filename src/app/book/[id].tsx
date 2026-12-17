@@ -32,15 +32,28 @@ const toKey = (iso: string): string => toDayKey(new Date(iso));
 const BookSession = () => {
   const { id, time } = useLocalSearchParams<{ id: string; time?: string }>();
   const session = useDemoStore((state) => state.sessions.find((item) => item.id === id));
-  const bookings = useDemoStore((state) => state.bookings);
+  const allBookings = useDemoStore((state) => state.bookings);
   const blockedIds = useDemoStore((state) => state.blockedIds);
   const bookSession = useDemoStore((state) => state.bookSession);
+  const teacher = session ? getTeacher(session.teacherId) : undefined;
   const [pickedLength, setPickedLength] = useState<Length | null>(null);
   const [pickedDay, setPickedDay] = useState<string | null>(null);
-  const [startsAt, setStartsAt] = useState<string | null>(time ?? null);
+  // Starts on the time you tapped, else the teacher's first open time that doesn't overlap your
+  // sessions; you can change it.
+  const [startsAt, setStartsAt] = useState<string | null>(
+    () =>
+      time ??
+      (session && teacher
+        ? (getOpenTimes(teacher, allBookings).find(
+            (item) => !getClashProblem(item, session.lengths[0], allBookings),
+          ) ?? null)
+        : null),
+  );
   const [notes, setNotes] = useState<BookingNotes>({ practicing: '', needHelp: '', feedback: '' });
+  const [bookedId, setBookedId] = useState<string | null>(null);
+  // The booking made here is left out, so the page doesn't change while it closes.
+  const bookings = allBookings.filter((booking) => booking.id !== bookedId);
 
-  const teacher = session ? getTeacher(session.teacherId) : undefined;
   if (!session || !teacher || blockedIds.includes(teacher.id)) {
     return <GoneScreen title="Book a session" message="This session can't be booked" />;
   }
@@ -83,9 +96,11 @@ const BookSession = () => {
     setStartsAt(nextFreeTime);
   };
   const confirm = (): void => {
-    if (!startsAt) return;
+    if (!startsAt || bookedId) return;
     const bookingId = bookSession({ sessionId: session.id, length, startsAt, notes });
-    if (bookingId) router.replace({ pathname: '/booking-confirmed', params: { id: bookingId } });
+    if (!bookingId) return;
+    setBookedId(bookingId);
+    router.replace({ pathname: '/booking-confirmed', params: { id: bookingId } });
   };
 
   return (

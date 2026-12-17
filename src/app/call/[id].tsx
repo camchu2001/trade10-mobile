@@ -20,6 +20,7 @@ import { PersonAvatar } from '@/components/people/PersonAvatar';
 import { BlockReportDialogs, type SafetyStep } from '@/components/safety/BlockReportDialogs';
 import { SelfView } from '@/components/sessions/SelfView';
 import { getTeacher } from '@/data/teachers';
+import { useHasOpened } from '@/hooks/useHasOpened';
 import { useNow } from '@/hooks/useNow';
 import { cn } from '@/lib/cn';
 import { getFirstName } from '@/lib/format';
@@ -80,6 +81,7 @@ const VideoCall = () => {
   const endCall = useDemoStore((state) => state.endCall);
   const [cameraPermission] = useCameraPermissions();
   const now = useNow(1000);
+  const hasOpened = useHasOpened();
   const [isMuted, setIsMuted] = useState(params.mic === 'off');
   const [isCameraOff, setIsCameraOff] = useState(params.camera === 'off');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -121,7 +123,8 @@ const VideoCall = () => {
     <View
       className="flex-1 bg-call"
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
-      <StatusBar style="light" />
+      {/* White once the call covers the light page it slid up over. */}
+      {hasOpened ? <StatusBar style="light" /> : null}
       <View className="flex-1 px-5 pt-4">
         <View className="z-10 flex-row items-center justify-center">
           <Chip

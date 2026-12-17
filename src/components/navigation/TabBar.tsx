@@ -1,11 +1,11 @@
-import type { BottomTabBarProps } from 'expo-router/tabs';
+import { BottomTabBarHeightCallbackContext, type BottomTabBarProps } from 'expo-router/tabs';
 import type { LucideIcon } from 'lucide-react-native';
 import Calendar from 'lucide-react-native/icons/calendar';
 import House from 'lucide-react-native/icons/house';
 import Plus from 'lucide-react-native/icons/plus';
 import User from 'lucide-react-native/icons/user';
 import Users from 'lucide-react-native/icons/users';
-import { Fragment, useState } from 'react';
+import { Fragment, useContext, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { CreateSheet } from '@/components/navigation/CreateSheet';
@@ -29,8 +29,13 @@ const plusIndex = 2;
 // only their icon (screen readers still hear the name). The + opens Ask for help / Teach a session.
 export const TabBar = ({ state, emitter, navigateToTab, insets }: BottomTabBarProps) => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  // Tells the tab pages how tall this bar is, like the built-in tab bar does (Screen's keyboard bar uses it).
+  const reportHeight = useContext(BottomTabBarHeightCallbackContext);
   return (
-    <View className="bg-background px-5 pt-2" style={{ paddingBottom: insets.bottom }}>
+    <View
+      className="bg-background px-5 pt-2"
+      style={{ paddingBottom: insets.bottom }}
+      onLayout={(event) => reportHeight?.(event.nativeEvent.layout.height)}>
       <View className="mb-2 flex-row items-center justify-between rounded-full border border-border bg-surface p-1.5 shadow-soft">
         {state.routes.map((route, index) => {
           const tab = tabs[route.name];

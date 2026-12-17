@@ -1,8 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 
 import { GoneScreen } from '@/components/common/GoneScreen';
 import { getTeacher } from '@/data/teachers';
+import { useHasOpened } from '@/hooks/useHasOpened';
 import { getFirstName } from '@/lib/format';
 import { Button, ButtonText } from '@/primitives/Button';
 import { TextArea } from '@/primitives/Input';
@@ -24,6 +26,7 @@ const SessionComplete = () => {
   const rateSession = useDemoStore((state) => state.rateSession);
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState('');
+  const hasOpened = useHasOpened();
   const person = booking ? getTeacher(booking.personId) : undefined;
 
   if (!booking || !session || !person) {
@@ -38,6 +41,8 @@ const SessionComplete = () => {
 
   return (
     <Screen>
+      {/* Stays white while this page fades in over the dark call. */}
+      {hasOpened ? null : <StatusBar style="light" />}
       <SuccessHeader
         title="Session complete"
         topic={session.topic}

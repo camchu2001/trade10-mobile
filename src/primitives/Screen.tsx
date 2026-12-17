@@ -1,5 +1,6 @@
+import { BottomTabBarHeightContext } from 'expo-router/tabs';
 import { remapProps } from 'nativewind';
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { KeyboardAwareScrollView, KeyboardToolbar } from 'react-native-keyboard-controller';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,6 +26,8 @@ type ScreenProps = {
 // between boxes (‹ ›) and closes it (Done); dragging the page closes it too.
 export const Screen = ({ header, footer, children }: ScreenProps) => {
   const insets = useSafeAreaInsets();
+  // Tab pages end at the tab bar, so the keyboard bar drops by its height to sit on the keyboard.
+  const tabBarHeight = useContext(BottomTabBarHeightContext) ?? 0;
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-background">
@@ -43,7 +46,7 @@ export const Screen = ({ header, footer, children }: ScreenProps) => {
           {footer}
         </View>
       ) : null}
-      <KeyboardToolbar />
+      <KeyboardToolbar offset={{ opened: tabBarHeight }} />
     </SafeAreaView>
   );
 };
