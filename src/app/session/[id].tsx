@@ -93,7 +93,7 @@ const SessionDetails = () => {
         <>
           <SectionTitle
             title="Next open times"
-            linkLabel="See all times"
+            linkLabel="View calendar"
             href={{
               pathname: '/teacher/[id]',
               params: { id: session.teacherId, tab: 'availability', session: session.id },

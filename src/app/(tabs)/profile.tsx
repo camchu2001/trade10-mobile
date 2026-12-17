@@ -74,7 +74,7 @@ const Profile = () => {
           <TagList tags={profile.interests} />
 
           <Text variant="subhead" className="mt-3">
-            Your sessions
+            Sessions you teach
           </Text>
           {myOffers.map((session) => (
             <ListRow

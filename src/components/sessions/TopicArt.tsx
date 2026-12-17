@@ -153,6 +153,30 @@ const art: Record<Topic, DrawingLayer[]> = {
       ),
     },
   ],
+  // Three sparkles: any other skill.
+  Other: [
+    {
+      color: paper,
+      shapes: (
+        <>
+          <Path d={sparkle(56, 64, 32)} {...solid} />
+          <Path d={sparkle(94, 28, 15)} {...solid} />
+          <Path d={sparkle(98, 96, 10)} {...solid} />
+        </>
+      ),
+    },
+    {
+      color: ink,
+      shapes: (
+        <>
+          <Path d={sparkle(56, 64, 32)} {...line} />
+          <Path d={sparkle(94, 28, 15)} {...line} />
+          <Path d={sparkle(98, 96, 10)} {...line} strokeWidth={2.5} />
+          <Circle cx={22} cy={24} r={3} {...solid} />
+        </>
+      ),
+    },
+  ],
 };
 
 type TopicArtProps = { topic: Topic; className?: string };

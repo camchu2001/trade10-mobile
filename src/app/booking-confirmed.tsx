@@ -23,12 +23,19 @@ const BookingConfirmed = () => {
     return <GoneScreen title="Booking" message="This booking isn't available" />;
   }
 
+  const firstName = getFirstName(teacher.name);
+  const hasNotes = Object.values(booking.notes).some((text) => text.trim() !== '');
+
   return (
     <Screen>
       <SuccessHeader
         title="You're booked!"
         topic={session.topic}
-        message={`${getFirstName(teacher.name)} will see your notes before the call.`}
+        message={
+          hasNotes
+            ? `${firstName} will see your notes before the call.`
+            : `No notes added. You can add them from My Sessions before the call.`
+        }
       />
       <Card className="mb-3 gap-1">
         <Text weight="semibold">{session.title}</Text>

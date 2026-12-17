@@ -66,7 +66,15 @@ const textVariants = [
   'body-small',
   'label',
 ] as const;
-const buttonVariants = ['primary', 'secondary', 'muted', 'ghost', 'destructive-outline'] as const;
+const buttonVariants = [
+  'primary',
+  'secondary',
+  'muted',
+  'ghost',
+  'destructive-outline',
+  'lilac',
+  'sage',
+] as const;
 const chipVariants = [
   'outline',
   'selected',
@@ -226,7 +234,13 @@ const DesignSystem = () => {
       </Section>
 
       <Section title="Text boxes">
-        <Input label="Name" placeholder="e.g., Alex Kim" value={name} onChangeText={setName} />
+        <Input
+          label="Name"
+          isRequired
+          placeholder="e.g., Alex Kim"
+          value={name}
+          onChangeText={setName}
+        />
         <Input label="With an error" placeholder="Type here" error="Please fill this in" />
         <TextArea label="Bio" placeholder="Tell learners about yourself" />
         <SearchBar

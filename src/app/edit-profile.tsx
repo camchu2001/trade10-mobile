@@ -41,6 +41,7 @@ const EditProfile = () => {
       </View>
       <Input
         label="Name"
+        isRequired
         value={draft.name}
         onChangeText={(name) => change({ name })}
         error={isNameMissing && !draft.name.trim() ? 'Add your name.' : undefined}

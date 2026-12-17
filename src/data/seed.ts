@@ -7,7 +7,7 @@ import type {
   Profile,
   Session,
 } from '@/data/types';
-import { getDateFromToday, getDateHoursAgo } from '@/lib/dates';
+import { getDateFromToday, getDateHoursAgo, getDateInMinutes } from '@/lib/dates';
 
 // Everything a tester can change.
 export type SeedData = {
@@ -26,7 +26,7 @@ const profile: Profile = {
   headline: 'Grad student · Northeastern',
   bio: 'Learning to bake bread and speak Spanish. Happy to help with Python and resume reviews.',
   skills: ['Python', 'Resume review'],
-  experience: 'Python teaching assistant for 2 semesters · Taught 2 sessions on Trade 10',
+  experience: 'Python teaching assistant for 2 semesters · Taught 6 sessions on Trade 10',
   interests: ['Baking', 'Spanish', 'Photography', 'Guitar'],
 };
 
@@ -43,7 +43,8 @@ const availability: Availability = {
 
 const noNotes: BookingNotes = { practicing: '', needHelp: '', feedback: '' };
 
-// Past sessions are already joined, so their minutes count in Credits (+75 taught, −30 learned = 45).
+// Past sessions are already joined. Credits: +225 taught, −30 learned, −75 for the 3 upcoming
+// bookings = 120.
 const createPastBooking = (
   id: string,
   sessionId: string,
@@ -62,6 +63,7 @@ const createPastBooking = (
     startsAt,
     notes: noNotes,
     status: 'done',
+    bookedAt: getDateFromToday(-daysAgo - 2, '12:00'),
     joinedAt: startsAt,
   };
 };
@@ -72,14 +74,16 @@ const createBookings = (): Booking[] => [
     sessionId: 'spanish-conversation',
     personId: 'lucia',
     role: 'learner',
-    length: 15,
-    startsAt: getDateFromToday(0, '16:30'),
+    length: 30,
+    // Starts 5–10 min after the app opens, so Join works from the first minute until 35–40 min in.
+    startsAt: getDateInMinutes(10),
     notes: {
       practicing: 'Spanish conversation',
       needHelp: 'Speaking faster without freezing',
       feedback: 'My past-tense verbs',
     },
     status: 'upcoming',
+    bookedAt: getDateFromToday(-1, '12:00'),
   },
   {
     id: 'guitar-soon',
@@ -94,6 +98,7 @@ const createBookings = (): Booking[] => [
       feedback: 'My fretting-hand position',
     },
     status: 'upcoming',
+    bookedAt: getDateFromToday(-2, '12:00'),
   },
   {
     id: 'web-page-soon',
@@ -108,11 +113,16 @@ const createBookings = (): Booking[] => [
       feedback: 'How I wrote my CSS',
     },
     status: 'upcoming',
+    bookedAt: getDateFromToday(-1, '15:00'),
   },
   createPastBooking('theory-past', 'theory-basics', 'mei', 'learner', 15, 10),
   createPastBooking('resume-past', 'resume-review', 'sam', 'teacher', 30, 12),
   { ...createPastBooking('sourdough-past', 'sourdough', 'priya', 'learner', 15, 14), rating: 5 },
   createPastBooking('python-past', 'python-lists', 'marco', 'teacher', 45, 17),
+  createPastBooking('resume-past-2', 'resume-review', 'hana', 'teacher', 30, 6),
+  createPastBooking('python-past-2', 'python-lists', 'claire', 'teacher', 45, 8),
+  createPastBooking('python-past-3', 'python-lists', 'priya', 'teacher', 45, 20),
+  createPastBooking('resume-past-3', 'resume-review', 'mei', 'teacher', 30, 22),
 ];
 
 const createRequests = (): CommunityRequest[] => [
@@ -121,7 +131,6 @@ const createRequests = (): CommunityRequest[] => [
     authorId: 'lucia',
     topic: 'Coding',
     tags: ['Python', 'Debugging'],
-    skill: 'Python',
     title: 'Help me fix my first Python script',
     need: 'My script that renames my photos stops halfway. Walk me through what is wrong.',
     feedback: 'Show me how to find the bug myself next time',
@@ -134,7 +143,6 @@ const createRequests = (): CommunityRequest[] => [
     authorId: 'priya',
     topic: 'Baking',
     tags: ['Sourdough', 'Bread'],
-    skill: 'Baking',
     title: 'Feedback on my sourdough shaping',
     need: 'My loaf spreads flat after shaping. I want someone to watch my technique and tell me what I am missing.',
     feedback: 'Watch my shaping and tell me what to fix',
@@ -147,7 +155,6 @@ const createRequests = (): CommunityRequest[] => [
     authorId: 'marco',
     topic: 'Languages',
     tags: ['English', 'Pronunciation'],
-    skill: 'English',
     title: 'Help me prepare a 2-minute English intro',
     need: 'I have a job interview next week. I want someone to listen to my intro and correct my pronunciation.',
     feedback: 'Correct my pronunciation',
@@ -160,7 +167,6 @@ const createRequests = (): CommunityRequest[] => [
     authorId: 'sam',
     topic: 'Music',
     tags: ['Sheet music', 'Music theory'],
-    skill: 'Reading sheet music',
     title: 'Help me read sheet music for one song',
     need: 'I play by ear. I want to follow the notes for one simple song.',
     feedback: 'Tell me which habits to practice every day',
@@ -173,7 +179,6 @@ const createRequests = (): CommunityRequest[] => [
     authorId: 'mei',
     topic: 'Languages',
     tags: ['Spanish', 'Conversation'],
-    skill: 'Spanish',
     title: 'Practice Spanish small talk with me',
     need: 'I freeze when strangers talk to me. I want a short practice chat.',
     feedback: 'Correct my mistakes after we talk, not during',
@@ -186,7 +191,6 @@ const createRequests = (): CommunityRequest[] => [
     authorId: 'theo',
     topic: 'Baking',
     tags: ['Cookies'],
-    skill: 'Baking',
     title: 'Why do my cookies come out flat?',
     need: 'Every batch spreads into one big thin cookie. I want someone to check my recipe and steps.',
     feedback: 'Tell me which step to change first',
@@ -199,7 +203,6 @@ const createRequests = (): CommunityRequest[] => [
     authorId: 'jordan',
     topic: 'Coding',
     tags: ['HTML', 'Web design'],
-    skill: 'HTML',
     title: 'Help me make a simple page for my lessons',
     need: 'I want one page with my prices and a contact link. I have never written code.',
     feedback: 'Show me what to learn next',
@@ -212,7 +215,6 @@ const createRequests = (): CommunityRequest[] => [
     authorId: 'hana',
     topic: 'Music',
     tags: ['Guitar'],
-    skill: 'Guitar',
     title: 'Teach me to tune my guitar by ear',
     need: 'I always use a tuner app. I want to hear when a string is off and fix it myself.',
     feedback: 'Tell me if I am close or still off',
@@ -225,7 +227,6 @@ const createRequests = (): CommunityRequest[] => [
     authorId: 'noah',
     topic: 'Languages',
     tags: ['French', 'Conversation'],
-    skill: 'French',
     title: 'Order at a café in French',
     need: 'I visit Paris next month. I want to practice ordering coffee and pastries out loud.',
     feedback: 'Correct my accent on the hard words',
@@ -238,7 +239,6 @@ const createRequests = (): CommunityRequest[] => [
     authorId: 'claire',
     topic: 'Coding',
     tags: ['Git'],
-    skill: 'Git',
     title: 'Review how my team uses Git',
     need: 'We keep getting merge conflicts. I want someone to look at how we branch and merge.',
     feedback: 'Suggest a simpler way to work',

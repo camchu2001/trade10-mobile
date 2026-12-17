@@ -11,6 +11,7 @@ import { GoneScreen } from '@/components/common/GoneScreen';
 import { PersonAvatar } from '@/components/people/PersonAvatar';
 import { SelfView } from '@/components/sessions/SelfView';
 import { getTeacher, ME } from '@/data/teachers';
+import { timeLabelRefreshMs, useNow } from '@/hooks/useNow';
 import { getFirstName } from '@/lib/format';
 import { Button, ButtonText } from '@/primitives/Button';
 import { Card } from '@/primitives/Card';
@@ -28,7 +29,7 @@ const askForAccess = async (request: () => Promise<PermissionResponse>): Promise
 };
 
 // Before a call: the phone asks for the camera and mic (its own pop-ups, first time only),
-// then you see yourself and pick mic and camera on or off. "Join now" takes the credit.
+// then you see yourself and pick mic and camera on or off.
 const GetReady = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const bookings = useDemoStore((state) => state.bookings);
@@ -38,6 +39,7 @@ const GetReady = () => {
   const [mic, requestMic] = useMicrophonePermissions();
   const [isCameraOn, setIsCameraOn] = useState(true);
   const [isMicOn, setIsMicOn] = useState(true);
+  const now = useNow(timeLabelRefreshMs);
 
   // Camera first, then mic, so the two pop-ups come one after the other.
   useEffect(() => {
@@ -58,11 +60,7 @@ const GetReady = () => {
   const hasCamera = camera?.granted === true;
   const hasMic = mic?.granted === true;
   const isAccessDenied = camera?.status === 'denied' || mic?.status === 'denied';
-  const problem = getJoinProblem(booking, bookings);
-  const costNote =
-    booking.role === 'learner' && !booking.joinedAt
-      ? `${booking.length} min come off your credit when you join.`
-      : null;
+  const problem = getJoinProblem(booking, now);
 
   // A switch for something not allowed yet asks for it instead.
   const changeCamera = (value: boolean): void => {
@@ -93,10 +91,6 @@ const GetReady = () => {
           {problem ? (
             <Text variant="body-small" className="text-center text-destructive-text">
               {problem}
-            </Text>
-          ) : costNote ? (
-            <Text variant="body-small" className="text-center text-muted-foreground">
-              {costNote}
             </Text>
           ) : null}
           <Button size="lg" disabled={problem !== null} onPress={join}>

@@ -1,7 +1,7 @@
 import { ME } from '@/data/teachers';
 import type { Length, Session, Topic } from '@/data/types';
 
-export const topics: Topic[] = ['Music', 'Languages', 'Coding', 'Baking'];
+export const topics: Topic[] = ['Music', 'Languages', 'Coding', 'Baking', 'Other'];
 export const lengths: Length[] = [15, 30, 45];
 
 export const seedSessions: Session[] = [

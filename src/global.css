@@ -12,7 +12,7 @@
   --muted-foreground: 107 106 115; /* #6B6A73, times, names, icons */
   --border: 230 222 210; /* #E6DED2, thin card edge */
   --muted: 230 222 210; /* #E6DED2, beige fills with no grey text on them: photo spots, round icons */
-  --subtle: 211 204 193; /* #D3CCC1, inactive: dots, the off switch, days you can't pick */
+  --subtle: 211 204 193; /* #D3CCC1, inactive: dots, the off switch, days you can't pick; the Other skill */
 
   /* Colors with a job */
   --primary: 24 23 28; /* #18171C, ink: only on things you tap (Book, Join, the tab you're on) */

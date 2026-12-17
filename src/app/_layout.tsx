@@ -67,6 +67,7 @@ const RootLayout = () => {
           options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
         />
         <Stack.Screen name="edit-profile" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="booking/notes/[id]" options={{ presentation: 'modal' }} />
         <Stack.Screen name="session/new" options={{ presentation: 'modal' }} />
       </Stack>
       <Toast />

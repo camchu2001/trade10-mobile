@@ -3,7 +3,8 @@
 export type Length = 15 | 30 | 45;
 export type Level = 'Beginner' | 'Intermediate' | 'Advanced' | 'All levels';
 export type LevelFilter = Exclude<Level, 'All levels'>;
-export type Topic = 'Music' | 'Languages' | 'Coding' | 'Baking';
+// Other: a skill the app has no tags for (e.g. Cooking).
+export type Topic = 'Music' | 'Languages' | 'Coding' | 'Baking' | 'Other';
 
 // Times are "HH:mm" (24h); days are 0 = Sunday … 6 = Saturday.
 export type Teacher = {
@@ -53,7 +54,7 @@ export type Session = {
 
 export type BookingNotes = { practicing: string; needHelp: string; feedback: string };
 
-// `personId` is the other person on the call. `joinedAt` is set when the credit is taken.
+// `personId` is the other person on the call.
 export type Booking = {
   id: string;
   sessionId: string;
@@ -62,7 +63,10 @@ export type Booking = {
   length: Length;
   startsAt: string;
   notes: BookingNotes;
-  status: 'upcoming' | 'done';
+  status: 'upcoming' | 'done' | 'canceled';
+  // Booking takes the minutes from your credit; canceling gives them back.
+  bookedAt: string;
+  canceledAt?: string;
   joinedAt?: string;
   rating?: number;
   review?: string;
@@ -73,7 +77,6 @@ export type CommunityRequest = {
   authorId: string;
   topic: Topic;
   tags: string[];
-  skill: string;
   title: string;
   need: string;
   feedback: string;

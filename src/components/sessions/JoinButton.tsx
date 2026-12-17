@@ -14,7 +14,7 @@ type JoinButtonProps = {
 };
 
 // Every Join button goes through here: it opens "Get ready" (camera and mic check),
-// or says why you can't join (e.g. not enough credit).
+// or says why you can't join (e.g. it's too early).
 export const JoinButton = ({ bookingId, size, label, sessionTitle }: JoinButtonProps) => {
   const [problem, setProblem] = useState('');
   const [isProblemOpen, setIsProblemOpen] = useState(false);
@@ -22,7 +22,7 @@ export const JoinButton = ({ bookingId, size, label, sessionTitle }: JoinButtonP
   const join = (): void => {
     const { bookings } = useDemoStore.getState();
     const booking = bookings.find((item) => item.id === bookingId);
-    const joinProblem = getJoinProblem(booking, bookings);
+    const joinProblem = getJoinProblem(booking);
     if (joinProblem) {
       setProblem(joinProblem);
       setIsProblemOpen(true);

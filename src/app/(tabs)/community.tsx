@@ -251,7 +251,7 @@ const Community = () => {
             isMineOnly
               ? "You haven't posted a request"
               : topic
-                ? `No ${topic} requests yet`
+                ? `No requests under ${topic} yet`
                 : 'No requests yet'
           }
           message="Ask for help and teachers with this skill can offer a session.">

@@ -41,7 +41,7 @@ export const getFeed = (
       (request) =>
         (!filters.level || request.level === filters.level) &&
         (!filters.length || request.length === filters.length) &&
-        [request.title, request.need, request.skill, request.topic, ...request.tags].some((text) =>
+        [request.title, request.need, request.topic, ...request.tags].some((text) =>
           text.toLowerCase().includes(words),
         ),
     )

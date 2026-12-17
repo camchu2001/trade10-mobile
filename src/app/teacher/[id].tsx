@@ -34,7 +34,7 @@ const profileTabs: { value: ProfileTab; label: string }[] = [
 ];
 
 // The link can open a tab and name a session (?tab=availability&session=…), e.g. from a
-// session's "See all times".
+// session's "View calendar".
 const TeacherProfile = () => {
   const params = useLocalSearchParams<{ id: string; tab?: string; session?: string }>();
   const teacher = getTeacher(params.id);

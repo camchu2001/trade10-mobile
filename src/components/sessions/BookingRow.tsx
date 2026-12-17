@@ -5,11 +5,13 @@ import { JoinButton } from '@/components/sessions/JoinButton';
 import { TopicTile } from '@/components/sessions/TopicTile';
 import { getTeacher } from '@/data/teachers';
 import type { Booking } from '@/data/types';
-import { formatDay, formatDayAndTime, formatShortDate, getDaysFromToday } from '@/lib/dates';
+import { timeLabelRefreshMs, useNow } from '@/hooks/useNow';
+import { formatDay, formatDayAndTime, formatShortDate } from '@/lib/dates';
 import { getFirstName } from '@/lib/format';
 import { ListRow } from '@/primitives/ListRow';
 import { Text } from '@/primitives/Text';
 import { useDemoStore } from '@/store/demoStore';
+import { getJoinTiming } from '@/store/selectors';
 
 // "Today, 4:30 PM · with Lucía" while upcoming; "Nov 20 · You taught Sam · You rated 5" once done.
 const getSubtitle = (booking: Booking, personName: string): string => {
@@ -25,8 +27,8 @@ const getSubtitle = (booking: Booking, personName: string): string => {
 
 type BookingRowProps = { booking: Booking };
 
-// One of your sessions (Home, My Sessions), with a tile in its skill's color. Today's sessions
-// have Join; later ones show their day. A tap opens details.
+// One of your sessions (Home, My Sessions), with a tile in its skill's color. Upcoming ones show
+// Join while it's open; otherwise their day, or "Ended". A tap opens details.
 export const BookingRow = ({ booking }: BookingRowProps) => {
   const session = useDemoStore((state) =>
     state.sessions.find((item) => item.id === booking.sessionId),
@@ -35,16 +37,17 @@ export const BookingRow = ({ booking }: BookingRowProps) => {
   const person = getTeacher(booking.personId);
   const personName = person ? getFirstName(person.name) : 'your partner';
   const isUpcoming = booking.status === 'upcoming';
-  const isToday = getDaysFromToday(new Date(booking.startsAt)) === 0;
+  const now = useNow(isUpcoming ? timeLabelRefreshMs : null);
 
   const getAction = (): ReactElement | undefined => {
     if (!isUpcoming) return undefined;
-    if (isToday) {
+    const timing = getJoinTiming(booking, now);
+    if (timing === 'open') {
       return <JoinButton bookingId={booking.id} size="sm" label="Join" sessionTitle={title} />;
     }
     return (
       <Text variant="body-small" weight="medium" className="text-muted-foreground">
-        {formatDay(booking.startsAt)}
+        {timing === 'ended' ? 'Ended' : formatDay(booking.startsAt)}
       </Text>
     );
   };

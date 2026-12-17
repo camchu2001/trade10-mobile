@@ -8,7 +8,8 @@ const longDayFormat = new Intl.DateTimeFormat('en-US', {
   month: 'long',
   day: 'numeric',
 });
-const dayInMs = 24 * 60 * 60 * 1000;
+export const minuteInMs = 60 * 1000;
+const dayInMs = 24 * 60 * minuteInMs;
 
 // ISO date for `days` from today at "HH:mm" (negative days = in the past).
 export const getDateFromToday = (days: number, time: string): string => {
@@ -22,6 +23,12 @@ export const getDateFromToday = (days: number, time: string): string => {
 // ISO date for `hours` before now.
 export const getDateHoursAgo = (hours: number): string =>
   new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+
+// ISO date about `minutes` from now, rounded down to a 5-minute mark (4:35 PM, not 4:37 PM).
+export const getDateInMinutes = (minutes: number): string => {
+  const step = 5 * minuteInMs;
+  return new Date(Math.floor((Date.now() + minutes * minuteInMs) / step) * step).toISOString();
+};
 
 // Same key for any two times on the same calendar day.
 export const toDayKey = (day: Date): string =>
@@ -62,6 +69,13 @@ export const formatDayChip = (iso: string): string => {
 
 // "Today, 4:30 PM" or "Tue, 10:00 AM".
 export const formatDayAndTime = (iso: string): string => `${formatDay(iso)}, ${formatTime(iso)}`;
+
+// "today at 4:30 PM" or "Tue at 10:00 AM", for inside a sentence.
+export const formatWhen = (iso: string): string => {
+  const day = formatDay(iso);
+  const dayInSentence = day === 'Today' || day === 'Tomorrow' ? day.toLowerCase() : day;
+  return `${dayInSentence} at ${formatTime(iso)}`;
+};
 
 // "Nov 22", for past sessions and Credits history.
 export const formatShortDate = (iso: string): string => shortDateFormat.format(new Date(iso));

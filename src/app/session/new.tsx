@@ -11,7 +11,7 @@ import { useDemoStore } from '@/store/demoStore';
 
 const levels: Level[] = ['Beginner', 'Intermediate', 'Advanced', 'All levels'];
 
-// Create a session offer: it shows under "Your sessions" on Profile.
+// Create a session offer: it shows under "Sessions you teach" on Profile.
 const NewSessionOffer = () => {
   const createOffer = useDemoStore((state) => state.createOffer);
   const [title, setTitle] = useState('');
@@ -44,13 +44,15 @@ const NewSessionOffer = () => {
         .map((line) => line.trim())
         .filter(Boolean),
     });
-    router.back();
+    // Back to Profile, even when opened from Home, so you see the new session.
+    router.dismissTo('/profile');
   };
 
   return (
     <Screen header={<SheetHeader title="New session offer" onSave={save} />}>
       <Input
         label="Title"
+        isRequired
         placeholder="e.g., Python list comprehensions"
         value={title}
         onChangeText={setTitle}
@@ -64,6 +66,7 @@ const NewSessionOffer = () => {
       />
       <TextArea
         label="About this session"
+        isRequired
         placeholder="What will you do together?"
         value={about}
         onChangeText={setAbout}
@@ -83,6 +86,7 @@ const NewSessionOffer = () => {
       />
       <ChoiceChips
         label="Lengths you offer"
+        isRequired
         options={lengths}
         isPicked={(item) => offeredLengths.includes(item)}
         canPickMany
