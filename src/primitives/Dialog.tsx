@@ -1,7 +1,7 @@
 import { cssInterop } from 'nativewind';
 import type { ReactNode } from 'react';
 import { Modal, View } from 'react-native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView, KeyboardToolbar } from 'react-native-keyboard-controller';
 
 import { Text } from '@/primitives/Text';
 
@@ -17,7 +17,8 @@ type DialogProps = {
 };
 
 // A pop-up over a dimmed page: title, text, then its buttons (passed as children).
-// It moves up when the keyboard opens. Android's back button calls onClose.
+// It moves up when the keyboard opens, with its own Done bar on the keyboard (the page's bar
+// would show dimmed behind it). Android's back button calls onClose.
 export const Dialog = ({ visible, title, message, onClose, children }: DialogProps) => (
   <Modal
     visible={visible}
@@ -36,5 +37,6 @@ export const Dialog = ({ visible, title, message, onClose, children }: DialogPro
         <View className="mt-3 gap-3">{children}</View>
       </View>
     </KeyboardAvoidingView>
+    <KeyboardToolbar />
   </Modal>
 );

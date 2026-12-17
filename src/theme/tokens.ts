@@ -8,7 +8,7 @@ export const minTapSize = 44;
 // Largest text size, as a multiple of normal, when the phone's text size setting is turned up.
 export const maxTextScale = 1.5;
 
-// Space kept between the keyboard and the focused text box or pinned footer.
+// Space kept between the keyboard and the focused text box; also a pinned footer's least bottom room.
 export const keyboardGap = 12;
 
 // How long moves take, in milliseconds: small ones (the switch sliding) and cards (featured deck).

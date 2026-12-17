@@ -1,6 +1,4 @@
 import { router } from 'expo-router';
-import GraduationCap from 'lucide-react-native/icons/graduation-cap';
-import HandHelping from 'lucide-react-native/icons/hand-helping';
 import { View } from 'react-native';
 
 import { EmptyArt } from '@/components/common/EmptyArt';
@@ -12,7 +10,7 @@ import { BookingRow } from '@/components/sessions/BookingRow';
 import { ME } from '@/data/teachers';
 import { getGreeting } from '@/lib/dates';
 import { getFirstName } from '@/lib/format';
-import { Button, ButtonIcon, ButtonText } from '@/primitives/Button';
+import { Button, ButtonText } from '@/primitives/Button';
 import { EmptyState } from '@/primitives/EmptyState';
 import { Screen } from '@/primitives/Screen';
 import { SearchButton } from '@/primitives/SearchBar';
@@ -62,25 +60,6 @@ const Home = () => {
         placeholder="Search a skill, e.g. guitar"
         onPress={() => router.push('/search')}
       />
-      {/* Shortcuts to New request (also in Community) and Create session (also on Profile). */}
-      <View className="flex-row gap-2">
-        <Button
-          variant="lilac"
-          size="shortcut"
-          className="shrink grow"
-          onPress={() => router.push('/request/new')}>
-          <ButtonIcon as={HandHelping} />
-          <ButtonText>Ask for help</ButtonText>
-        </Button>
-        <Button
-          variant="sage"
-          size="shortcut"
-          className="shrink grow"
-          onPress={() => router.push('/session/new')}>
-          <ButtonIcon as={GraduationCap} />
-          <ButtonText>Teach a session</ButtonText>
-        </Button>
-      </View>
 
       <SectionTitle title="Featured" linkLabel="See all" href="/search" />
       {shownFeatured.length > 0 ? <FeaturedDeck sessions={shownFeatured} /> : null}

@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { ChoiceChips } from '@/components/common/ChoiceChips';
 import { lengths, topics } from '@/data/sessions';
 import type { Length, Level, Topic } from '@/data/types';
-import { SheetHeader } from '@/primitives/Header';
+import { Button, ButtonText } from '@/primitives/Button';
+import { Header } from '@/primitives/Header';
 import { Input, TextArea } from '@/primitives/Input';
 import { Screen } from '@/primitives/Screen';
 import { useDemoStore } from '@/store/demoStore';
@@ -49,7 +50,13 @@ const NewSessionOffer = () => {
   };
 
   return (
-    <Screen header={<SheetHeader title="New session offer" onSave={save} />}>
+    <Screen
+      header={<Header title="New session offer" />}
+      footer={
+        <Button size="lg" onPress={save}>
+          <ButtonText>Create session</ButtonText>
+        </Button>
+      }>
       <Input
         label="Title"
         isRequired

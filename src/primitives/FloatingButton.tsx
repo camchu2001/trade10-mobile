@@ -18,8 +18,7 @@ type FloatingButtonProps = {
   onPress: () => void;
 };
 
-// A round button floating over the page. Expanded, its label slides out next to the icon:
-// Community shows "+ New request" at the top of the page, then just + once you scroll.
+// A round button floating over the page. Expanded, its label slides out next to the icon.
 export const FloatingButton = ({ icon, label, isExpanded, onPress }: FloatingButtonProps) => {
   const maxLabelWidth = labelWidth * useTextScale();
   const labelStyle = useAnimatedStyle(() => {
